@@ -122,11 +122,12 @@ export function CartPage() {
             Continue shopping
           </Button>
           <Group gap="xl">
-            <Text fw={700} size="lg">
+            <Text fw={700} size="lg" data-testid="cart-total">
               Total: {formatMoney(cart?.total ?? 0)}
             </Text>
             <Button
               size="md"
+              data-testid="checkout-button"
               disabled={items.length === 0}
               onClick={() => navigate("/checkout")}
             >

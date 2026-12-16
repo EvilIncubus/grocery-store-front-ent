@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Paper, SegmentedControl, Stack, Text } from "@mantine/core";
+import { paymentSimulation, type SimulatedOutcome } from "./paymentSimulation";
 
 const useMocks = import.meta.env.VITE_USE_MOCKS === "true";
 
 /**
- * Dev-only control to force the emulated payment outcome (SUCCESS/FAILED) so both
- * paths are demoable. Lazy-loads the mock config so it never bundles into a real-API build.
+ * Dev/test control to force the emulated payment outcome (SUCCESS/FAILED) so both paths are
+ * demoable. With mocks it drives the MSW config; with the real backend it sets `simulateOutcome`
+ * on the payment request (the backend payment gateway is a mock too).
  */
 export function PaymentOutcomeToggle() {
-  const [outcome, setOutcome] = useState<"SUCCESS" | "FAILED">("SUCCESS");
-  const [setter, setSetter] = useState<((v: "SUCCESS" | "FAILED") => void) | null>(null);
+  const [outcome, setOutcome] = useState<SimulatedOutcome>(paymentSimulation.get());
+  const [mockSetter, setMockSetter] = useState<((v: SimulatedOutcome) => void) | null>(null);
 
   useEffect(() => {
     if (!useMocks) return;
@@ -17,7 +19,7 @@ export function PaymentOutcomeToggle() {
     import("@/mocks/config").then(({ mockConfig }) => {
       if (!active) return;
       setOutcome(mockConfig.paymentOutcome);
-      setSetter(() => (v: "SUCCESS" | "FAILED") => {
+      setMockSetter(() => (v: SimulatedOutcome) => {
         mockConfig.paymentOutcome = v;
       });
     });
@@ -26,10 +28,10 @@ export function PaymentOutcomeToggle() {
     };
   }, []);
 
-  if (!useMocks) return null;
+  if (!useMocks && !paymentSimulation.enabled) return null;
 
   return (
-    <Paper withBorder p="sm" radius="md" bg="var(--mantine-color-gray-0)">
+    <Paper withBorder p="sm" radius="md" bg="var(--mantine-color-gray-0)" data-testid="payment-outcome-toggle">
       <Stack gap={4}>
         <Text size="xs" c="dimmed" fw={600}>
           Dev: payment outcome
@@ -42,9 +44,10 @@ export function PaymentOutcomeToggle() {
             { value: "FAILED", label: "Fail" },
           ]}
           onChange={(v) => {
-            const next = v as "SUCCESS" | "FAILED";
+            const next = v as SimulatedOutcome;
             setOutcome(next);
-            setter?.(next);
+            paymentSimulation.set(next);
+            mockSetter?.(next);
           }}
         />
       </Stack>

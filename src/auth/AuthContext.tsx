@@ -45,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchMe()
       .then(setUser)
       .catch(() => {
+        // Token was rejected (expired / blocked) and already cleared by the axios interceptor.
+        if (!authStorage.getToken()) return;
         const claims = decodeJwt(token);
         if (claims) {
           setUser({

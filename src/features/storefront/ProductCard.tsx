@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from "@/lib/assets";
 import { Badge, Button, Card, Group, Image, Stack, Text } from "@mantine/core";
 import { IconShoppingCartPlus } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
@@ -18,6 +19,8 @@ export function ProductCard({ product, onAdd, adding }: Props) {
 
   return (
     <Card
+      data-testid="product-card"
+      data-product-id={product.id}
       withBorder
       padding="md"
       radius="md"
@@ -26,7 +29,7 @@ export function ProductCard({ product, onAdd, adding }: Props) {
     >
       <Card.Section>
         <Image
-          src={product.imageUrl}
+          src={resolveAssetUrl(product.imageUrl)}
           height={160}
           alt={product.name}
           fallbackSrc="https://placehold.co/400x240?text=No+image"
@@ -81,6 +84,7 @@ export function ProductCard({ product, onAdd, adding }: Props) {
           mt="sm"
           fullWidth
           leftSection={<IconShoppingCartPlus size={18} />}
+          data-testid="add-to-cart"
           disabled={unbuyable}
           loading={adding}
           onClick={() => onAdd(product)}

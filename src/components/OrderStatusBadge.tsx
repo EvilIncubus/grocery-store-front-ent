@@ -53,7 +53,7 @@ export const ORDER_STATUSES: OrderStatus[] = [
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <Badge color={COLORS[status]} variant="light">
+    <Badge color={COLORS[status]} variant="light" data-testid="order-status" data-status={status}>
       {LABELS[status]}
     </Badge>
   );

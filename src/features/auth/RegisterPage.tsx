@@ -65,25 +65,27 @@ export function RegisterPage() {
       <Paper withBorder shadow="sm" p="lg" radius="md" mt="xl">
         <form onSubmit={handleSubmit}>
           <Stack>
-            {error && <Alert color="red">{error}</Alert>}
+            {error && <Alert color="red" data-testid="register-error">{error}</Alert>}
             <Group grow>
-              <TextInput label="First name" withAsterisk {...form.getInputProps("firstName")} />
-              <TextInput label="Last name" withAsterisk {...form.getInputProps("lastName")} />
+              <TextInput label="First name" data-testid="register-first-name" withAsterisk {...form.getInputProps("firstName")} />
+              <TextInput label="Last name" data-testid="register-last-name" withAsterisk {...form.getInputProps("lastName")} />
             </Group>
             <TextInput
               label="Email"
               placeholder="you@example.com"
+              data-testid="register-email"
               withAsterisk
               {...form.getInputProps("email")}
             />
-            <TextInput label="Phone" placeholder="+1 555 000 0000" withAsterisk {...form.getInputProps("phone")} />
+            <TextInput label="Phone" placeholder="+1 555 000 0000" data-testid="register-phone" withAsterisk {...form.getInputProps("phone")} />
             <PasswordInput
               label="Password"
               placeholder="At least 8 characters"
+              data-testid="register-password"
               withAsterisk
               {...form.getInputProps("password")}
             />
-            <Button type="submit" fullWidth loading={submitting}>
+            <Button type="submit" fullWidth loading={submitting} data-testid="register-submit">
               Sign up
             </Button>
           </Stack>

@@ -1,3 +1,4 @@
+import { paymentSimulation } from "./paymentSimulation";
 import { useState } from "react";
 import {
   Alert,
@@ -52,7 +53,11 @@ export function PaymentPage() {
   const handlePay = () => {
     setFailed(false);
     pay.mutate(
-      { orderId: id, method },
+      {
+        orderId: id,
+        method,
+        ...(paymentSimulation.enabled ? { simulateOutcome: paymentSimulation.get() } : {}),
+      },
       {
         onSuccess: (payment) => {
           if (payment.status === "SUCCESS") {
@@ -98,7 +103,7 @@ export function PaymentPage() {
         ) : (
           <>
             {failed && (
-              <Alert color="red" mt="md" icon={<IconX size={18} />}>
+              <Alert color="red" mt="md" icon={<IconX size={18} />} data-testid="payment-failed">
                 Payment failed. Please try again.
               </Alert>
             )}
@@ -120,6 +125,7 @@ export function PaymentPage() {
               mt="lg"
               size="md"
               leftSection={<IconCreditCard size={18} />}
+              data-testid="pay-button"
               loading={pay.isPending}
               onClick={handlePay}
             >

@@ -111,7 +111,7 @@ export function CheckoutPage() {
         <Card withBorder radius="md" padding="lg">
           <Group justify="space-between" mb="sm">
             <Title order={4}>Delivery address</Title>
-            <Button size="xs" variant="light" leftSection={<IconPlus size={16} />} onClick={open}>
+            <Button size="xs" variant="light" leftSection={<IconPlus size={16} />} onClick={open} data-testid="add-address">
               Add new
             </Button>
           </Group>
@@ -160,6 +160,7 @@ export function CheckoutPage() {
             fullWidth
             mt="md"
             size="md"
+            data-testid="place-order"
             disabled={!selected}
             loading={createOrder.isPending}
             onClick={placeOrder}

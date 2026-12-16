@@ -82,20 +82,22 @@ export function LoginPage() {
       <Paper withBorder shadow="sm" p="lg" radius="md" mt="xl">
         <form onSubmit={handleSubmit}>
           <Stack>
-            {error && <Alert color="red">{error}</Alert>}
+            {error && <Alert color="red" data-testid="login-error">{error}</Alert>}
             <TextInput
               label="Email"
               placeholder="you@example.com"
+              data-testid="login-email"
               withAsterisk
               {...form.getInputProps("email")}
             />
             <PasswordInput
               label="Password"
               placeholder="Your password"
+              data-testid="login-password"
               withAsterisk
               {...form.getInputProps("password")}
             />
-            <Button type="submit" fullWidth loading={submitting}>
+            <Button type="submit" fullWidth loading={submitting} data-testid="login-submit">
               Log in
             </Button>
           </Stack>

@@ -16,6 +16,7 @@ export function CartButton() {
         variant="light"
         size="lg"
         aria-label="Cart"
+        data-testid="header-cart"
       >
         <IconShoppingCart size={20} />
       </ActionIcon>

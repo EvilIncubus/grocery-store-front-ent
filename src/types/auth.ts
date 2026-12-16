@@ -53,4 +53,6 @@ export interface Payment {
 export interface PaymentRequest {
   orderId: number;
   method: PaymentMethod;
+  /** Real backend only: mock gateway outcome (honored when the backend allows it). */
+  simulateOutcome?: "SUCCESS" | "FAILED";
 }

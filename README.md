@@ -2,10 +2,8 @@
 
 A React + TypeScript storefront and back-office UI for the **groceries_story** online grocery shop.
 
-It is **mock-first**: it ships with a built-in fake API ([MSW](https://mswjs.io/)) so you can run,
-click through, and demo the entire app with **zero backend running**. When the real Spring Boot
-backend is ready, you flip two env vars and it talks to the real API instead (see
-[Connecting the real backend](#connecting-the-real-backend)).
+By default it talks to the real Spring Boot backend. It also ships with a built-in fake API
+([MSW](https://mswjs.io/)) so you can demo it with **zero backend running** (`npm run dev:mock`).
 
 ## Stack
 
@@ -20,38 +18,29 @@ backend is ready, you flip two env vars and it talks to the real API instead (se
 - **Node.js ≥ 20** (built and tested on Node 24)
 - **npm ≥ 10** (ships with recent Node)
 
-No database, no backend, and no other services are required to run in the default mock mode.
-
 ## Setup & run
 
-```bash
-# 1. install dependencies
-npm install
+The app talks to the real Spring Boot backend by default
+([groceries_story](https://github.com/dsandul27-boop/groceries_story)), start that first
+(`mvn spring-boot:run`, API on http://localhost:8080/api).
 
-# 2. start the dev server (mock API is on by default)
-npm run dev
+```bash
+npm install
+npm run dev        # real backend: Vite proxies /api -> http://localhost:8080
+npm run dev:mock   # no backend: in-browser fake API (MSW) with its own seed data
 ```
 
-Then open the URL Vite prints — by default:
-
-### 👉 http://localhost:5173/
-
-That's it. The app boots with mock data seeded in the browser, so you can log in and use every
-screen immediately.
+Open http://localhost:5173/
 
 ## Demo logins
 
-The mock API seeds three users. The password is the same for all three.
+Both the backend demo seed and the mock API create the same users. Password for all: `password123`.
 
 | Role | Email | Lands on |
 | --- | --- | --- |
 | Customer | `customer@demo.io` | Storefront (browse, cart, checkout, orders, profile) |
 | Staff / Manager | `staff@demo.io` | Back-office dashboard (catalog, inventory, vendors, orders) |
 | Admin | `admin@demo.io` | Back-office + user management + hard-delete tools |
-
-**Password (all three):** `password123`
-
-The login screen also shows these hints, so you don't have to memorize them.
 
 ## What you can do
 
@@ -65,29 +54,33 @@ The login screen also shows these hints, so you don't have to memorize them.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the Vite dev server (mock API on) |
+| `npm run dev` | Start the Vite dev server against the real backend |
+| `npm run dev:mock` | Start the dev server with the in-browser mock API |
 | `npm run build` | Type-check (`tsc --noEmit`) **and** produce a production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Type-check only, no build |
 
-## Connecting the real backend
+## Configuration
 
-The app reads two environment variables (see [`.env`](.env)):
+`.env` (real backend, default) and `.env.mock` (used by `npm run dev:mock`):
 
 ```dotenv
-VITE_API_BASE=/api      # base URL the axios client calls
-VITE_USE_MOCKS=true     # when "true", MSW intercepts requests with the fake API
+VITE_API_BASE=/api                         # API root used by axios
+VITE_PROXY_TARGET=http://localhost:8080    # where the dev server proxies /api
+VITE_USE_MOCKS=false                       # true = MSW fake API, no backend
+VITE_PAYMENT_SIMULATION=true               # show the "Dev: payment outcome" switch
 ```
 
-To point the UI at the real Spring Boot backend:
+Payments are mocked on the backend too. The "Dev: payment outcome" switch on the payment page sends
+`simulateOutcome: SUCCESS|FAILED` so both paths can be tested. Set `VITE_PAYMENT_SIMULATION=false`
+to hide it.
 
-1. Set `VITE_USE_MOCKS=false` — this stops the MSW worker, so requests hit the network.
-2. Set `VITE_API_BASE` to the backend URL (e.g. `http://localhost:8080`).
-3. Restart `npm run dev`.
+For a split deployment (static frontend + API on another host) build with the full API URL:
+`VITE_API_BASE=https://your-api.example.com/api npm run build`, and add the frontend origin to the
+backend's `CORS_ALLOWED_ORIGINS`. `public/_redirects` makes SPA routes work on Netlify/Cloudflare Pages.
 
-The mock/real seam lives entirely in the TanStack Query hooks under `src/api/` and the axios client
-in `src/api/client.ts`; the screens don't change. The target request/response shapes both sides
-converge on are documented in [`docs/backlog/mock-contract.md`](docs/backlog/mock-contract.md).
+Key UI elements carry `data-testid` attributes (login/register fields, product cards, add-to-cart,
+cart total, checkout, pay button, order status) for Selenium/Playwright tests.
 
 ## Project layout
 

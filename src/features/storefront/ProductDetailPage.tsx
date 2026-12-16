@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from "@/lib/assets";
 import { useState } from "react";
 import {
   Alert,
@@ -63,7 +64,7 @@ export function ProductDetailPage() {
       <Grid gap="xl">
         <Grid.Col span={{ base: 12, sm: 5 }}>
           <Image
-            src={product.imageUrl}
+            src={resolveAssetUrl(product.imageUrl)}
             radius="md"
             alt={product.name}
             fallbackSrc="https://placehold.co/600x400?text=No+image"
