@@ -6,7 +6,9 @@ name: CI/CD
 # Repository settings (Settings > Secrets and variables > Actions):
 #   secret   CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit" permission
 #   secret   CLOUDFLARE_ACCOUNT_ID  Cloudflare dashboard > Workers & Pages (right sidebar)
-#   variable CF_PAGES_PROJECT       Pages project name, e.g. grocery-store
+#   variable CF_PAGES_PROJECT       Pages project name, e.g. grocery-store. The project must already exist:
+#                                   recent Wrangler versions hand `pages project create` over to Workers,
+#                                   so it is created once by hand with `wrangler pages project create --force`.
 #   variable VITE_API_BASE          backend URL incl. /api, e.g. https://grocery-api.onrender.com/api
 # Without the secrets the deploy job is skipped, so CI keeps working before hosting is set up.
 on:
@@ -89,10 +91,6 @@ jobs:
         with:
           name: dist
           path: dist
-
-      - name: Create the Pages project on first run
-        if: steps.cfg.outputs.enabled == 'true'
-        run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main || echo "Project exists"
 
       - name: Deploy
         id: deploy
