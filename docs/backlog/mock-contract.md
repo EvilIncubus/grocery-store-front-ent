@@ -39,6 +39,7 @@ GET  /auth/me          (Bearer)                                  → 200 { user:
 ```
 GET /product?q=&categoryId=&productTypeId=&vendorId=&minPrice=&maxPrice=&sort=&page=&size=  → 200 PageResponse<Product>
     # q: name/description contains (case-insensitive); sort: price-asc | price-desc | name | newest (default: id)
+GET /stats/overview?month=yyyy-MM  → 200 StatsOverview (STAFF/ADMIN; see src/types/stats.ts). Not mocked.
 GET /product/{id}                                                                  → 200 Product
 GET /category?page=&size=                                                          → 200 PageResponse<Category>
 GET /category/with-product-types                                                   → 200 CategoryTree[]

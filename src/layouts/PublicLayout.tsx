@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   ActionIcon,
   Avatar,
@@ -10,7 +10,6 @@ import {
   Menu,
   Stack,
   Text,
-  TextInput,
   UnstyledButton,
 } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
@@ -19,57 +18,17 @@ import {
   IconLayoutDashboard,
   IconLogout,
   IconPackage,
-  IconSearch,
   IconShoppingBag,
   IconUserCircle,
 } from "@tabler/icons-react";
-import { Link, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 import { roleHome } from "@/auth/roleHome";
 import { CartButton } from "@/components/CartButton";
 import { Logo } from "@/components/brand/Logo";
+import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { useCategoryTree } from "@/api/catalog";
 import classes from "./PublicLayout.module.css";
-
-/** Header search: submits to the storefront's ?q= and keeps itself in sync with it. */
-function HeaderSearch() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [params] = useSearchParams();
-  const urlQ = location.pathname === "/" ? params.get("q") ?? "" : "";
-  const [value, setValue] = useState(urlQ);
-
-  useEffect(() => {
-    setValue(urlQ);
-  }, [urlQ]);
-
-  return (
-    <form
-      className={classes.search}
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const q = value.trim();
-        const next = new URLSearchParams(location.pathname === "/" ? params : undefined);
-        if (q) next.set("q", q);
-        else next.delete("q");
-        next.delete("page");
-        const search = next.toString();
-        navigate({ pathname: "/", search: search ? `?${search}` : "" }, { state: { scrollToCatalog: true } });
-      }}
-    >
-      <TextInput
-        value={value}
-        onChange={(e) => setValue(e.currentTarget.value)}
-        placeholder="Search milk, croissants, peaches…"
-        aria-label="Search products"
-        radius="xl"
-        leftSection={<IconSearch size={18} stroke={1.8} />}
-        classNames={{ input: classes.searchInput }}
-      />
-    </form>
-  );
-}
 
 function AccountMenu() {
   const { user, logout } = useAuth();

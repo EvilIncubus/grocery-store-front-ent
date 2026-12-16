@@ -2,6 +2,7 @@ import type { Icon } from "@tabler/icons-react";
 import {
   IconBox,
   IconBuildingStore,
+  IconChartBar,
   IconCategory,
   IconClipboardList,
   IconHome,
@@ -22,6 +23,7 @@ export interface NavItem {
 export function getNavItems(role: Role): NavItem[] {
   const staff: NavItem[] = [
     { to: "/staff", label: "Dashboard", icon: IconHome },
+    { to: "/staff/analytics", label: "Analytics", icon: IconChartBar },
     { to: "/staff/orders", label: "Orders", icon: IconClipboardList },
     { to: "/staff/products", label: "Products", icon: IconBox },
     { to: "/staff/batches", label: "Batches", icon: IconPackages },

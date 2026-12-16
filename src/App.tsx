@@ -22,6 +22,7 @@ import { BatchesPage } from "@/features/backoffice/BatchesPage";
 import { StaffOrdersPage } from "@/features/backoffice/StaffOrdersPage";
 import { UsersPage } from "@/features/backoffice/UsersPage";
 import { HardDeletePage } from "@/features/backoffice/HardDeletePage";
+import { AnalyticsPage } from "@/features/backoffice/AnalyticsPage";
 
 /**
  * Full route tree. Pages that aren't built yet render <Placeholder/>; each
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="staff/vendors" element={<VendorsPage />} />
           <Route path="staff/batches" element={<BatchesPage />} />
           <Route path="staff/orders" element={<StaffOrdersPage />} />
+          <Route path="staff/analytics" element={<AnalyticsPage />} />
 
           {/* Admin-only */}
           <Route element={<RoleRoute allow={["ADMIN"]} />}>

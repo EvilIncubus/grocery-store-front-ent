@@ -1,14 +1,68 @@
-import { Anchor, Box, Container, Grid, Group, Skeleton, Stack, Text, ThemeIcon, Title } from "@mantine/core";
-import { IconAlertTriangle, IconBox, IconCategory, IconClipboardList, IconTruck } from "@tabler/icons-react";
+import { Anchor, Box, Button, Container, Grid, Group, Skeleton, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { IconAlertTriangle, IconArrowRight, IconBox, IconChartBar, IconCategory, IconClipboardList, IconTruck } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useCategories, useProducts, useVendors } from "@/api/catalog";
 import { useAllOrders } from "@/api/orders";
+import { useStats } from "@/api/stats";
 import { useAuth } from "@/auth/AuthContext";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { Thumb } from "@/components/layout/Thumb";
 import { formatDate, formatMoney } from "@/lib/format";
 import { LOW_STOCK } from "@/features/storefront/ProductCard";
+
+/** This month's takings at a glance, with a way into the full analytics. */
+function SalesTeaser() {
+  const { data, isLoading } = useStats();
+  const figure = (label: string, value: number, change: number | null) => (
+    <div>
+      <Text size="xs" c="dimmed" fw={650} tt="uppercase" lts="0.08em">
+        {label}
+      </Text>
+      <Group gap={8} align="baseline">
+        <Text className="price" fz={26}>
+          {formatMoney(value)}
+        </Text>
+        {change !== null && (
+          <Text size="sm" fw={650} c={change >= 0 ? "forest.7" : "red.7"}>
+            {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
+          </Text>
+        )}
+      </Group>
+    </div>
+  );
+  return (
+    <Box className="surface" p="lg">
+      <Group justify="space-between" align="center" gap="lg">
+        <Group gap="md" wrap="nowrap">
+          <ThemeIcon size={44} radius="xl" variant="light" color="forest">
+            <IconChartBar size={22} />
+          </ThemeIcon>
+          <div>
+            <Title order={3} fz={20}>
+              Sales this month
+            </Title>
+            <Text size="sm" c="dimmed">
+              Compared with the same days last month
+            </Text>
+          </div>
+        </Group>
+        {isLoading || !data ? (
+          <Skeleton h={48} w={420} radius="md" />
+        ) : (
+          <Group gap={36}>
+            {figure("Revenue", data.revenue.current, data.revenue.change)}
+            {figure("Spent on stock", data.spend.current, null)}
+            {figure("Profit", data.profit.current, data.profit.change)}
+          </Group>
+        )}
+        <Button component={Link} to="/staff/analytics" variant="light" rightSection={<IconArrowRight size={16} />}>
+          Open analytics
+        </Button>
+      </Group>
+    </Box>
+  );
+}
 
 function StatCard({
   label,
@@ -94,6 +148,10 @@ export function DashboardPage() {
         </Grid.Col>
         <Grid.Col span={{ base: 12, xs: 6, md: 3 }}>
           <StatCard label="Orders" color="berry" value={orders.data?.totalElements} loading={orders.isLoading} icon={<IconClipboardList />} />
+        </Grid.Col>
+
+        <Grid.Col span={12}>
+          <SalesTeaser />
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 7 }}>

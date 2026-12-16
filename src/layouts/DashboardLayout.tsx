@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { AppShell, Avatar, Box, Burger, Button, Group, NavLink, ScrollArea, Stack, Text } from "@mantine/core";
+import { ActionIcon, AppShell, Avatar, Box, Burger, Button, Group, NavLink, ScrollArea, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconExternalLink, IconLogout } from "@tabler/icons-react";
 import { Link, NavLink as RouterNavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -36,18 +36,24 @@ export function DashboardLayout() {
       }}
     >
       <AppShell.Header>
-        <Group h="100%" px="lg" justify="space-between">
-          <Group gap="sm">
+        <Group h="100%" px={{ base: "sm", sm: "lg" }} justify="space-between" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Logo to={isAdmin ? "/admin" : "/staff"} suffix={isAdmin ? "Admin" : "Staff"} />
           </Group>
-          <Group gap="xs">
-            <Button component={Link} to="/" variant="subtle" color="dark" rightSection={<IconExternalLink size={15} />}>
+          <Group gap="xs" wrap="nowrap">
+            <Button component={Link} to="/" variant="subtle" color="dark" rightSection={<IconExternalLink size={15} />} visibleFrom="sm">
               Storefront
             </Button>
-            <Button variant="light" color="red" leftSection={<IconLogout size={16} />} onClick={handleLogout}>
+            <ActionIcon component={Link} to="/" variant="subtle" color="dark" size={40} radius="xl" hiddenFrom="sm" aria-label="Storefront">
+              <IconExternalLink size={19} />
+            </ActionIcon>
+            <Button variant="light" color="red" leftSection={<IconLogout size={16} />} onClick={handleLogout} visibleFrom="sm">
               Log out
             </Button>
+            <ActionIcon variant="light" color="red" size={40} radius="xl" hiddenFrom="sm" aria-label="Log out" onClick={handleLogout}>
+              <IconLogout size={19} />
+            </ActionIcon>
           </Group>
         </Group>
       </AppShell.Header>
