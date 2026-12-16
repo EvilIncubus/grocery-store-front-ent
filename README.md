@@ -82,6 +82,19 @@ backend's `CORS_ALLOWED_ORIGINS`. `public/_redirects` makes SPA routes work on N
 Key UI elements carry `data-testid` attributes (login/register fields, product cards, add-to-cart,
 cart total, checkout, pay button, order status) for Selenium/Playwright tests.
 
+## Deployment and CI/CD
+
+The test environment is a static build on **Cloudflare Pages** that talks to the backend on Render.
+Full setup (accounts, secrets, first deploy): `docs/DEPLOYMENT.md` in the
+[backend repository](https://github.com/EvilIncubus/groceries_story/blob/main/docs/DEPLOYMENT.md).
+
+- `.github/workflows/ci.yml`: every PR and push to `main` type-checks and builds. Pushes to `main`
+  deploy to production; PRs from this repository get a preview at `https://pr-<n>.<project>.pages.dev`.
+- The backend URL is baked in at build time from the `VITE_API_BASE` repository variable
+  (e.g. `https://grocery-api.onrender.com/api`).
+- `public/_redirects` (SPA routing), `public/_headers` (security headers, `noindex`) and
+  `public/robots.txt` are used by Cloudflare Pages.
+
 ## Project layout
 
 ```
