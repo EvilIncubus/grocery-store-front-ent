@@ -119,7 +119,7 @@ export function StaffOrdersPage() {
         />
       </Group>
 
-      <Card withBorder radius="md" padding="lg">
+      <Card withBorder padding="lg">
         {isLoading && (
           <Center py="xl">
             <Loader />

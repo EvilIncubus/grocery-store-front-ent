@@ -1,97 +1,85 @@
-import { resolveAssetUrl } from "@/lib/assets";
-import { Badge, Button, Card, Group, Image, Stack, Text } from "@mantine/core";
-import { IconShoppingCartPlus } from "@tabler/icons-react";
+import { Badge, Button, Text } from "@mantine/core";
+import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import type { Product } from "@/types";
 import { formatMoney } from "@/lib/format";
+import { ProductImage } from "./ProductImage";
+import classes from "./ProductCard.module.css";
 
 interface Props {
   product: Product;
   onAdd?: (product: Product) => void;
   adding?: boolean;
+  /** briefly show a tick after a successful add */
+  added?: boolean;
+}
+
+export const LOW_STOCK = 5;
+
+/** Small flag in the picture's corner: sold out, almost gone or unavailable. */
+export function StockFlag({ product, size = "md" }: { product: Product; size?: "sm" | "md" | "lg" }) {
+  if (product.status === "INACTIVE") {
+    return <Badge color="gray" variant="filled" size={size}>Unavailable</Badge>;
+  }
+  if (product.availableQuantity <= 0) {
+    return <Badge color="dark" variant="filled" size={size}>Sold out</Badge>;
+  }
+  if (product.availableQuantity <= LOW_STOCK) {
+    return <Badge color="berry" variant="filled" size={size}>Only {product.availableQuantity} left</Badge>;
+  }
+  return null;
 }
 
 /** Storefront catalog card. Inactive or out-of-stock products can't be added. */
-export function ProductCard({ product, onAdd, adding }: Props) {
+export function ProductCard({ product, onAdd, adding, added }: Props) {
   const inactive = product.status === "INACTIVE";
   const outOfStock = product.availableQuantity <= 0;
   const unbuyable = inactive || outOfStock;
 
   return (
-    <Card
+    <article
+      className={`${classes.card} ${unbuyable ? classes.dim : ""}`}
       data-testid="product-card"
       data-product-id={product.id}
-      withBorder
-      padding="md"
-      radius="md"
-      opacity={inactive ? 0.55 : 1}
-      style={{ display: "flex", flexDirection: "column", height: "100%" }}
     >
-      <Card.Section>
-        <Image
-          src={resolveAssetUrl(product.imageUrl)}
-          height={160}
-          alt={product.name}
-          fallbackSrc="https://placehold.co/400x240?text=No+image"
-        />
-      </Card.Section>
+      <div className={classes.media}>
+        <span className={classes.flag}>
+          <StockFlag product={product} size="sm" />
+        </span>
+        <ProductImage src={product.imageUrl} alt={product.name} />
+      </div>
 
-      <Stack gap={6} mt="sm" style={{ flexGrow: 1 }}>
-        <Group justify="space-between" wrap="nowrap" align="flex-start">
-          <Text
-            fw={600}
-            lineClamp={2}
-            component={Link}
-            to={`/product/${product.id}`}
-            c="inherit"
-            td="none"
-          >
-            {product.name}
-          </Text>
-          {inactive && (
-            <Badge color="gray" variant="light">
-              Inactive
-            </Badge>
-          )}
-        </Group>
-
-        <Text size="xs" c="dimmed" lineClamp={2}>
-          {product.description}
+      <div className={classes.body}>
+        <span className={classes.meta}>{product.productType.name}</span>
+        <Link to={`/product/${product.id}`} className={classes.name}>
+          {product.name}
+        </Link>
+        <Text fz="xs" c="dimmed" lineClamp={1}>
+          {product.vendor.name}
         </Text>
+      </div>
 
-        <Text size="xs" c="dimmed">
-          {product.productType.name} · {product.vendor.name}
-        </Text>
-      </Stack>
-
-      <Group justify="space-between" mt="md" align="center">
-        <Text fw={700} size="lg">
+      <div className={classes.footer}>
+        <Text className="price" fz={22} c="forest.9">
           {formatMoney(product.price)}
         </Text>
-        {outOfStock ? (
-          <Badge color="red" variant="light">
-            Out of stock
-          </Badge>
-        ) : (
-          <Badge color="green" variant="light">
-            {product.availableQuantity} in stock
-          </Badge>
+        {onAdd && (
+          <Button
+            className={classes.add}
+            size="sm"
+            color={added ? "forest" : "tangerine"}
+            variant={unbuyable ? "default" : "filled"}
+            leftSection={added ? <IconCheck size={16} stroke={2.5} /> : <IconPlus size={16} stroke={2.5} />}
+            data-testid="add-to-cart"
+            aria-label={`Add ${product.name} to basket`}
+            disabled={unbuyable}
+            loading={adding}
+            onClick={() => onAdd(product)}
+          >
+            {unbuyable ? "Sold out" : added ? "Added" : "Add"}
+          </Button>
         )}
-      </Group>
-
-      {onAdd && (
-        <Button
-          mt="sm"
-          fullWidth
-          leftSection={<IconShoppingCartPlus size={18} />}
-          data-testid="add-to-cart"
-          disabled={unbuyable}
-          loading={adding}
-          onClick={() => onAdd(product)}
-        >
-          {outOfStock ? "Unavailable" : "Add to cart"}
-        </Button>
-      )}
-    </Card>
+      </div>
+    </article>
   );
 }

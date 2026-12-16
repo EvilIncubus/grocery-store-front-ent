@@ -8,8 +8,13 @@ import { BrowserRouter } from "react-router-dom";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/dates/styles.css";
+import "@mantine/charts/styles.css";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import "./styles/global.css";
 
-import { theme } from "./theme";
+import { cssVariablesResolver, theme } from "./theme";
 import { queryClient } from "./api/queryClient";
 import { AuthProvider } from "./auth/AuthContext";
 import App from "./App";
@@ -23,8 +28,8 @@ async function enableMocking() {
 enableMocking().then(() => {
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-      <MantineProvider theme={theme} defaultColorScheme="light">
-        <Notifications />
+      <MantineProvider theme={theme} defaultColorScheme="light" cssVariablesResolver={cssVariablesResolver}>
+        <Notifications position="top-right" />
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             <AuthProvider>

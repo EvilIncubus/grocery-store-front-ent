@@ -75,7 +75,7 @@ function HardDeleteSection({
   if (error) return <Alert color="red">Couldn't load {noun}s.</Alert>;
 
   return (
-    <Card withBorder radius="md" padding="lg">
+    <Card withBorder padding="lg">
       <Table verticalSpacing="sm" highlightOnHover>
         <Table.Thead>
           <Table.Tr>

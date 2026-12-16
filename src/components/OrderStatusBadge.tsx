@@ -3,11 +3,11 @@ import type { OrderStatus } from "@/types";
 
 const COLORS: Record<OrderStatus, string> = {
   NEW: "gray",
-  PENDING_PAYMENT: "yellow",
-  CONFIRMED: "blue",
+  PENDING_PAYMENT: "tangerine",
+  CONFIRMED: "forest",
   PROCESSING: "indigo",
   SHIPPED: "cyan",
-  DELIVERED: "green",
+  DELIVERED: "forest",
   CANCELLED: "red",
 };
 
@@ -51,9 +51,15 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "CANCELLED",
 ];
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+export function OrderStatusBadge({ status, size = "md" }: { status: OrderStatus; size?: "sm" | "md" | "lg" | "xl" }) {
   return (
-    <Badge color={COLORS[status]} variant="light" data-testid="order-status" data-status={status}>
+    <Badge
+      color={COLORS[status]}
+      variant={status === "DELIVERED" ? "filled" : "light"}
+      size={size}
+      data-testid="order-status"
+      data-status={status}
+    >
       {LABELS[status]}
     </Badge>
   );

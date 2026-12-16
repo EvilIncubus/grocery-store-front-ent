@@ -12,12 +12,13 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
+  ThemeIcon,
 } from "@mantine/core";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { useForm } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconEdit, IconMapPin, IconPlus, IconTrash, IconUser } from "@tabler/icons-react";
 import type { Address, AddressRequest } from "@/types";
 import { useAuth } from "@/auth/AuthContext";
 import {
@@ -55,7 +56,7 @@ function ProfileDetails() {
     setSaving(true);
     try {
       await updateProfile(values);
-      notifications.show({ color: "green", message: "Profile updated" });
+      notifications.show({ color: "forest", message: "Profile updated" });
       form.resetDirty();
     } catch {
       notifications.show({ color: "red", message: "Couldn't update profile" });
@@ -65,10 +66,15 @@ function ProfileDetails() {
   });
 
   return (
-    <Card withBorder radius="md" padding="lg">
-      <Title order={4} mb="md">
-        My details
-      </Title>
+    <Card withBorder padding="xl" h="100%">
+      <Group gap="sm" mb="lg">
+        <ThemeIcon size={40} radius="xl" color="forest" variant="light">
+          <IconUser size={20} />
+        </ThemeIcon>
+        <Text fw={700} fz="lg">
+          My details
+        </Text>
+      </Group>
       <form onSubmit={handleSubmit}>
         <Stack>
           <TextInput label="Email" value={user?.email ?? ""} disabled readOnly />
@@ -108,24 +114,31 @@ function AddressBook() {
   const handleSubmit = async (body: AddressRequest) => {
     if (editing) {
       await updateAddress.mutateAsync({ id: editing.id, body });
-      notifications.show({ color: "green", message: "Address updated" });
+      notifications.show({ color: "forest", message: "Address updated" });
     } else {
       await createAddress.mutateAsync(body);
-      notifications.show({ color: "green", message: "Address added" });
+      notifications.show({ color: "forest", message: "Address added" });
     }
   };
 
   const handleDelete = (a: Address) => {
     deleteAddress.mutate(a.id, {
-      onSuccess: () => notifications.show({ color: "green", message: "Address removed" }),
+      onSuccess: () => notifications.show({ color: "forest", message: "Address removed" }),
     });
   };
 
   return (
-    <Card withBorder radius="md" padding="lg">
-      <Group justify="space-between" mb="md">
-        <Title order={4}>Delivery addresses</Title>
-        <Button size="xs" leftSection={<IconPlus size={16} />} onClick={openNew}>
+    <Card withBorder padding="xl" h="100%">
+      <Group justify="space-between" mb="lg">
+        <Group gap="sm">
+          <ThemeIcon size={40} radius="xl" color="tangerine" variant="light">
+            <IconMapPin size={20} />
+          </ThemeIcon>
+          <Text fw={700} fz="lg">
+            Delivery addresses
+          </Text>
+        </Group>
+        <Button variant="light" leftSection={<IconPlus size={16} />} onClick={openNew}>
           Add address
         </Button>
       </Group>
@@ -140,9 +153,15 @@ function AddressBook() {
 
       <Stack gap="sm">
         {addresses?.map((a) => (
-          <Group key={a.id} justify="space-between" wrap="nowrap">
+          <Group
+            key={a.id}
+            justify="space-between"
+            wrap="nowrap"
+            p="md"
+            style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 18 }}
+          >
             <Box>
-              <Text>
+              <Text fw={600}>
                 {a.street} {a.houseNumber}
                 {a.apartment ? `, apt ${a.apartment}` : ""}
               </Text>
@@ -179,12 +198,15 @@ function AddressBook() {
 }
 
 export function ProfilePage() {
+  const { user } = useAuth();
   return (
-    <Container size="lg" py="md">
-      <Title order={2} mb="md">
-        Profile
-      </Title>
-      <Grid gap="lg">
+    <Container size="lg" py={48}>
+      <PageHeader
+        eyebrow="Your account"
+        title={<>Hello{user?.firstName ? ", " : ""}<em>{user?.firstName ?? "there"}</em></>}
+        subtitle="Keep your details and delivery addresses up to date."
+      />
+      <Grid gap="xl">
         <Grid.Col span={{ base: 12, md: 6 }}>
           <ProfileDetails />
         </Grid.Col>

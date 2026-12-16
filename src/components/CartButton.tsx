@@ -1,25 +1,25 @@
-import { ActionIcon, Indicator } from "@mantine/core";
-import { IconShoppingCart } from "@tabler/icons-react";
+import { IconShoppingBag } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useCart } from "@/api/cart";
+import classes from "./CartButton.module.css";
 
-/** Cart icon with a live item-count badge. Only mounted for authenticated customers. */
+/**
+ * Basket pill with a live item count. Only mounted for authenticated customers.
+ * Test hook: the count is in the text of the element wrapping [data-testid=header-cart].
+ */
 export function CartButton() {
   const { data } = useCart();
   const count = data?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (
-    <Indicator label={count} size={16} disabled={count === 0} color="red" offset={4}>
-      <ActionIcon
-        component={Link}
-        to="/cart"
-        variant="light"
-        size="lg"
-        aria-label="Cart"
-        data-testid="header-cart"
-      >
-        <IconShoppingCart size={20} />
-      </ActionIcon>
-    </Indicator>
+    <div>
+      <Link to="/cart" className={classes.pill} aria-label={`Basket, ${count} items`} data-testid="header-cart">
+        <IconShoppingBag size={19} stroke={1.8} />
+        <span className={classes.label}>Basket</span>
+        <span key={count} className={`${classes.count} ${count === 0 ? classes.empty : ""}`}>
+          {count}
+        </span>
+      </Link>
+    </div>
   );
 }

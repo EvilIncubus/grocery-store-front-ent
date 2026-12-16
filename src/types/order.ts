@@ -6,6 +6,7 @@ export interface OrderItem {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  imageUrl?: string | null;
 }
 
 export interface Order {

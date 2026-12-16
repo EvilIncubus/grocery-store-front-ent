@@ -147,6 +147,7 @@ const catalogReadHandlers = [
     const vendorId = numParam(url, "vendorId");
     const minPrice = numParam(url, "minPrice");
     const maxPrice = numParam(url, "maxPrice");
+    const q = url.searchParams.get("q")?.trim().toLowerCase();
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
       return err(400, "minPrice must not exceed maxPrice");
     }
@@ -161,8 +162,17 @@ const catalogReadHandlers = [
       if (vendorId !== undefined && p.vendorId !== vendorId) return false;
       if (minPrice !== undefined && p.price < minPrice) return false;
       if (maxPrice !== undefined && p.price > maxPrice) return false;
+      if (q && !`${p.name} ${p.description ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const sort = url.searchParams.get("sort");
+    const sorters: Record<string, (a: (typeof filtered)[number], b: (typeof filtered)[number]) => number> = {
+      "price-asc": (a, b) => a.price - b.price || a.id - b.id,
+      "price-desc": (a, b) => b.price - a.price || a.id - b.id,
+      name: (a, b) => a.name.localeCompare(b.name),
+      newest: (a, b) => b.id - a.id,
+    };
+    if (sort && sorters[sort]) filtered.sort(sorters[sort]);
     const { page, size } = pageParams(url);
     return HttpResponse.json(paginate(filtered.map(toProductDTO), page, size));
   }),

@@ -11,6 +11,7 @@ import { ResourceFormModal, type FormValues } from "@/components/admin/ResourceF
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { formatMoney } from "@/lib/format";
 import { useCrud } from "./useCrud";
+import { Thumb } from "@/components/layout/Thumb";
 
 export function ProductsPage() {
   const { user } = useAuth();
@@ -74,7 +75,8 @@ export function ProductsPage() {
         totalPages={data?.totalPages ?? 1}
         onPageChange={setPage}
         columns={[
-          { header: "Name", render: (r) => <Text fw={500}>{r.name}</Text> },
+          { header: "", width: 64, render: (r) => <Thumb src={r.imageUrl} alt="" size={44} /> },
+          { header: "Name", render: (r) => <Text fw={600}>{r.name}</Text> },
           { header: "Price", render: (r) => formatMoney(r.price), align: "right" },
           { header: "Type", render: (r) => r.productType.name },
           { header: "Vendor", render: (r) => r.vendor.name },

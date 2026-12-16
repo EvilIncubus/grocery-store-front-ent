@@ -76,7 +76,7 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
   }
 
   return (
-    <Card withBorder radius="md" padding="lg">
+    <Card withBorder padding="lg">
       <Table verticalSpacing="sm" highlightOnHover>
         <Table.Thead>
           <Table.Tr>

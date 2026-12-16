@@ -1,17 +1,6 @@
 import { useState } from "react";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Container,
-  Divider,
-  Paper,
-  PasswordInput,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Alert, Anchor, Button, Divider, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { AuthShell } from "@/components/layout/AuthShell";
 import { useForm } from "@mantine/form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { LoginRequest } from "@/types";
@@ -71,57 +60,59 @@ export function LoginPage() {
   });
 
   return (
-    <Container size={420} py="xl">
-      <Title order={2} ta="center">
-        Welcome back
-      </Title>
-      <Text c="dimmed" size="sm" ta="center" mt={4}>
-        Log in to your Groceries Story account
-      </Text>
+    <AuthShell
+      eyebrow="Welcome back"
+      title={<>Log in to <em>your basket</em></>}
+      subtitle="Pick up right where you left off."
+      footer={
+        <>
+          New here?{" "}
+          <Anchor component={Link} to="/register" fw={700}>
+            Create an account
+          </Anchor>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap="md">
+          {error && (
+            <Alert color="red" radius="lg" data-testid="login-error">
+              {error}
+            </Alert>
+          )}
+          <TextInput
+            label="Email"
+            placeholder="you@example.com"
+            size="md"
+            data-testid="login-email"
+            withAsterisk
+            {...form.getInputProps("email")}
+          />
+          <PasswordInput
+            label="Password"
+            placeholder="Your password"
+            size="md"
+            data-testid="login-password"
+            withAsterisk
+            {...form.getInputProps("password")}
+          />
+          <Button type="submit" size="lg" fullWidth mt="sm" loading={submitting} data-testid="login-submit">
+            Log in
+          </Button>
+        </Stack>
+      </form>
 
-      <Paper withBorder shadow="sm" p="lg" radius="md" mt="xl">
-        <form onSubmit={handleSubmit}>
-          <Stack>
-            {error && <Alert color="red" data-testid="login-error">{error}</Alert>}
-            <TextInput
-              label="Email"
-              placeholder="you@example.com"
-              data-testid="login-email"
-              withAsterisk
-              {...form.getInputProps("email")}
-            />
-            <PasswordInput
-              label="Password"
-              placeholder="Your password"
-              data-testid="login-password"
-              withAsterisk
-              {...form.getInputProps("password")}
-            />
-            <Button type="submit" fullWidth loading={submitting} data-testid="login-submit">
-              Log in
-            </Button>
-          </Stack>
-        </form>
-
-        {/* Local development only: hosted builds use different passwords and must not advertise accounts. */}
-        {import.meta.env.DEV && (
-          <>
-            <Divider my="md" label="Demo accounts" labelPosition="center" />
-            <Text size="xs" c="dimmed" ta="center">
-              customer@demo.io · staff@demo.io · admin@demo.io
-              <br />
-              password: password123
-            </Text>
-          </>
-        )}
-      </Paper>
-
-      <Text ta="center" mt="md" size="sm">
-        No account?{" "}
-        <Anchor component={Link} to="/register">
-          Sign up
-        </Anchor>
-      </Text>
-    </Container>
+      {/* Local development only: hosted builds use different passwords and must not advertise accounts. */}
+      {import.meta.env.DEV && (
+        <>
+          <Divider my="lg" label="Demo accounts" labelPosition="center" />
+          <Text size="xs" c="dimmed" ta="center">
+            customer@demo.io · staff@demo.io · admin@demo.io
+            <br />
+            password: password123
+          </Text>
+        </>
+      )}
+    </AuthShell>
   );
 }
