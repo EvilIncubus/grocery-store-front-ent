@@ -1,23 +1,14 @@
 import { useState } from "react";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Card,
-  Center,
-  Container,
-  Group,
-  Loader,
-  Pagination,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Avatar, Box, Button, Container, Group, Pagination, Skeleton, Stack, Text } from "@mantine/core";
+import { IconChevronRight } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useMyOrders } from "@/api/orders";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { formatDate, formatMoney } from "@/lib/format";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/layout/EmptyState";
+import { ProductImage } from "@/features/storefront/ProductImage";
+import emptyArt from "@/assets/art/coffee.svg";
 
 export function OrdersPage() {
   const [page, setPage] = useState(0);
@@ -25,16 +16,23 @@ export function OrdersPage() {
 
   if (isLoading) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <Container size="lg" py={48}>
+        <Skeleton h={48} w={260} mb={32} />
+        <Stack>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} h={96} radius={24} />
+          ))}
+        </Stack>
+      </Container>
     );
   }
 
   if (isError) {
     return (
-      <Container size="md" py="md">
-        <Alert color="red">Couldn't load your orders.</Alert>
+      <Container size="md" py={48}>
+        <Alert color="red" radius="lg">
+          Couldn&apos;t load your orders.
+        </Alert>
       </Container>
     );
   }
@@ -43,60 +41,75 @@ export function OrdersPage() {
 
   if (orders.length === 0) {
     return (
-      <Container size="md" py="xl">
-        <Center>
-          <Stack align="center" gap="sm">
-            <Title order={3}>No orders yet</Title>
-            <Text c="dimmed">Your placed orders will appear here.</Text>
-            <Button component={Link} to="/">
+      <Container size="md">
+        <EmptyState
+          art={emptyArt}
+          title="No orders yet"
+          text="When you place an order it will show up here, with its status from payment to delivery."
+          action={
+            <Button component={Link} to="/" size="lg" color="tangerine">
               Start shopping
             </Button>
-          </Stack>
-        </Center>
+          }
+        />
       </Container>
     );
   }
 
   return (
-    <Container size="lg" py="md">
-      <Title order={2} mb="md">
-        My orders
-      </Title>
+    <Container size="lg" py={48}>
+      <PageHeader eyebrow="Your account" title={<>My <em>orders</em></>} subtitle={`${data?.totalElements ?? orders.length} ${(data?.totalElements ?? orders.length) === 1 ? "order" : "orders"} so far`} />
 
-      <Card withBorder radius="md" padding="lg">
-        <Table verticalSpacing="sm" highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Order</Table.Th>
-              <Table.Th>Date</Table.Th>
-              <Table.Th>Status</Table.Th>
-              <Table.Th>Total</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {orders.map((o) => (
-              <Table.Tr key={o.id}>
-                <Table.Td>
-                  <Anchor component={Link} to={`/orders/${o.id}`}>
-                    #{o.id}
-                  </Anchor>
-                </Table.Td>
-                <Table.Td>{formatDate(o.createdAt)}</Table.Td>
-                <Table.Td>
-                  <OrderStatusBadge status={o.status} />
-                </Table.Td>
-                <Table.Td>{formatMoney(o.totalPrice)}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+      <Stack gap="md">
+        {orders.map((o, i) => (
+          <Box
+            key={o.id}
+            component={Link}
+            to={`/orders/${o.id}`}
+            className="surface rise"
+            p="lg"
+            style={{ textDecoration: "none", color: "inherit", animationDelay: `${i * 40}ms`, display: "block" }}
+          >
+            <Group justify="space-between" wrap="nowrap">
+              <Group gap="lg" wrap="nowrap">
+                <Avatar.Group spacing="md">
+                  {o.items.slice(0, 3).map((item) => (
+                    <Avatar key={item.productId} size={52} radius="lg" style={{ border: "3px solid #fff" }}>
+                      <ProductImage src={item.imageUrl} alt="" />
+                    </Avatar>
+                  ))}
+                  {o.items.length > 3 && (
+                    <Avatar size={52} radius="lg" color="forest" style={{ border: "3px solid #fff" }}>
+                      +{o.items.length - 3}
+                    </Avatar>
+                  )}
+                </Avatar.Group>
+                <div>
+                  <Text fw={700} fz="lg">
+                    Order #{o.id}
+                  </Text>
+                  <Text fz="sm" c="dimmed">
+                    {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "product" : "products"}
+                  </Text>
+                </div>
+              </Group>
+              <Group gap="lg" wrap="nowrap">
+                <OrderStatusBadge status={o.status} />
+                <Text className="price" fz={22} c="forest.9" visibleFrom="sm">
+                  {formatMoney(o.totalPrice)}
+                </Text>
+                <IconChevronRight size={20} color="var(--mantine-color-dimmed)" />
+              </Group>
+            </Group>
+          </Box>
+        ))}
+      </Stack>
 
-        {data && data.totalPages > 1 && (
-          <Group justify="center" mt="md">
-            <Pagination total={data.totalPages} value={page + 1} onChange={(v) => setPage(v - 1)} />
-          </Group>
-        )}
-      </Card>
+      {data && data.totalPages > 1 && (
+        <Group justify="center" mt="xl">
+          <Pagination total={data.totalPages} value={page + 1} onChange={(v) => setPage(v - 1)} />
+        </Group>
+      )}
     </Container>
   );
 }

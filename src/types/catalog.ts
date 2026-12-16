@@ -82,7 +82,12 @@ export interface PriceRequest {
   price: number;
 }
 
+export type ProductSort = "price-asc" | "price-desc" | "name" | "newest";
+
 export interface ProductFilters {
+  /** free-text search over name and description */
+  q?: string;
+  sort?: ProductSort;
   categoryId?: number;
   productTypeId?: number;
   vendorId?: number;

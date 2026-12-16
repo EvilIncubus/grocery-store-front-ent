@@ -1,23 +1,26 @@
 import {
   ActionIcon,
   Alert,
+  Anchor,
+  Box,
   Button,
-  Card,
-  Center,
   Container,
   Divider,
+  Grid,
   Group,
-  Loader,
-  NumberInput,
+  Skeleton,
   Stack,
   Table,
   Text,
-  Title,
 } from "@mantine/core";
-import { IconShoppingCart, IconTrash } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight, IconLock, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/api/cart";
 import { formatMoney } from "@/lib/format";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/layout/EmptyState";
+import { Thumb } from "@/components/layout/Thumb";
+import basket from "@/assets/art/strawberries.svg";
 
 export function CartPage() {
   const { data: cart, isLoading, isError } = useCart();
@@ -27,16 +30,19 @@ export function CartPage() {
 
   if (isLoading) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <Container size="xl" py={48}>
+        <Skeleton h={48} w={300} mb={32} />
+        <Skeleton h={320} radius={28} />
+      </Container>
     );
   }
 
   if (isError) {
     return (
-      <Container size="md" py="md">
-        <Alert color="red">Couldn't load your cart.</Alert>
+      <Container size="md" py={48}>
+        <Alert color="red" radius="lg">
+          Couldn&apos;t load your basket.
+        </Alert>
       </Container>
     );
   }
@@ -45,97 +51,153 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <Container size="md" py="xl">
-        <Center>
-          <Stack align="center" gap="sm">
-            <IconShoppingCart size={48} opacity={0.4} />
-            <Title order={3}>Your cart is empty</Title>
-            <Text c="dimmed">Browse the storefront to add some groceries.</Text>
-            <Button component={Link} to="/">
+      <Container size="md">
+        <EmptyState
+          art={basket}
+          title="Your basket is empty"
+          text="The shelves are full of good things. Add a few and they will wait for you here."
+          action={
+            <Button component={Link} to="/" size="lg" color="tangerine">
               Start shopping
             </Button>
-          </Stack>
-        </Center>
+          }
+        />
       </Container>
     );
   }
 
   const busy = updateItem.isPending || removeItem.isPending;
+  const units = items.reduce((n, i) => n + i.quantity, 0);
+  const setQty = (id: number, current: number, quantity: number) => {
+    if (quantity >= 1 && quantity !== current) updateItem.mutate({ id, body: { quantity } });
+  };
 
   return (
-    <Container size="lg" py="md">
-      <Title order={2} mb="md">
-        Your cart
-      </Title>
+    <Container size="xl" py={48}>
+      <PageHeader
+        eyebrow="Your basket"
+        title={<>Almost <em>yours</em></>}
+        subtitle={`${units} ${units === 1 ? "item" : "items"} ready for checkout`}
+      />
 
-      <Card withBorder radius="md" padding="lg">
-        <Table verticalSpacing="sm" highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Product</Table.Th>
-              <Table.Th>Unit price</Table.Th>
-              <Table.Th>Quantity</Table.Th>
-              <Table.Th>Line total</Table.Th>
-              <Table.Th />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((item) => (
-              <Table.Tr key={item.id}>
-                <Table.Td>{item.productName}</Table.Td>
-                <Table.Td>{formatMoney(item.unitPrice)}</Table.Td>
-                <Table.Td>
-                  <NumberInput
-                    w={90}
-                    min={1}
-                    value={item.quantity}
-                    disabled={busy}
-                    onChange={(v) => {
-                      const quantity = Math.max(1, Number(v) || 1);
-                      if (quantity !== item.quantity) {
-                        updateItem.mutate({ id: item.id, body: { quantity } });
-                      }
-                    }}
-                  />
-                </Table.Td>
-                <Table.Td>{formatMoney(item.lineTotal)}</Table.Td>
-                <Table.Td>
-                  <ActionIcon
-                    color="red"
-                    variant="subtle"
-                    aria-label={`Remove ${item.productName}`}
-                    disabled={busy}
-                    onClick={() => removeItem.mutate(item.id)}
-                  >
-                    <IconTrash size={18} />
-                  </ActionIcon>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+      <Grid gap="xl" align="flex-start">
+        <Grid.Col span={{ base: 12, md: 8 }}>
+          <Box className="surface" p={{ base: "sm", md: "lg" }}>
+            <Table.ScrollContainer minWidth={560}>
+              <Table verticalSpacing="md">
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th w={72} />
+                    <Table.Th>Product</Table.Th>
+                    <Table.Th>Price</Table.Th>
+                    <Table.Th>Quantity</Table.Th>
+                    <Table.Th ta="right">Total</Table.Th>
+                    <Table.Th w={44} />
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {items.map((item) => (
+                    <Table.Tr key={item.id}>
+                      <Table.Td>
+                        <Link to={`/product/${item.productId}`} aria-label={item.productName}>
+                          <Thumb src={item.imageUrl} alt="" />
+                        </Link>
+                      </Table.Td>
+                      <Table.Td fw={650}>{item.productName}</Table.Td>
+                      <Table.Td c="dimmed">{formatMoney(item.unitPrice)}</Table.Td>
+                      <Table.Td>
+                        <Group gap={2} wrap="nowrap" style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 999, width: "fit-content", padding: 2 }}>
+                          <ActionIcon
+                            variant="subtle"
+                            color="dark"
+                            radius="xl"
+                            aria-label={`One less ${item.productName}`}
+                            disabled={busy || item.quantity <= 1}
+                            onClick={() => setQty(item.id, item.quantity, item.quantity - 1)}
+                          >
+                            <IconMinus size={15} />
+                          </ActionIcon>
+                          <Text w={28} ta="center" fw={700} fz="sm">
+                            {item.quantity}
+                          </Text>
+                          <ActionIcon
+                            variant="subtle"
+                            color="dark"
+                            radius="xl"
+                            aria-label={`One more ${item.productName}`}
+                            disabled={busy}
+                            onClick={() => setQty(item.id, item.quantity, item.quantity + 1)}
+                          >
+                            <IconPlus size={15} />
+                          </ActionIcon>
+                        </Group>
+                      </Table.Td>
+                      <Table.Td ta="right" className="price" fz="lg">
+                        {formatMoney(item.lineTotal)}
+                      </Table.Td>
+                      <Table.Td>
+                        <ActionIcon
+                          color="red"
+                          variant="subtle"
+                          radius="xl"
+                          aria-label={`Remove ${item.productName}`}
+                          disabled={busy}
+                          onClick={() => removeItem.mutate(item.id)}
+                        >
+                          <IconTrash size={18} />
+                        </ActionIcon>
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          </Box>
+          <Anchor component={Link} to="/" mt="lg" display="inline-flex" style={{ alignItems: "center", gap: 6 }} fw={600}>
+            <IconArrowLeft size={16} /> Keep shopping
+          </Anchor>
+        </Grid.Col>
 
-        <Divider my="md" />
-
-        <Group justify="space-between" align="center">
-          <Button component={Link} to="/" variant="subtle">
-            Continue shopping
-          </Button>
-          <Group gap="xl">
-            <Text fw={700} size="lg" data-testid="cart-total">
+        <Grid.Col span={{ base: 12, md: 4 }}>
+          <Box className="surface" p="xl">
+            <Text fw={700} fz="lg" mb="md">
+              Order summary
+            </Text>
+            <Stack gap={10}>
+              <Group justify="space-between">
+                <Text c="dimmed">Items ({units})</Text>
+                <Text fw={600}>{formatMoney(cart?.total ?? 0)}</Text>
+              </Group>
+              <Group justify="space-between">
+                <Text c="dimmed">Delivery</Text>
+                <Text fw={600} c="forest.7">
+                  Free
+                </Text>
+              </Group>
+            </Stack>
+            <Divider my="lg" />
+            <Text className="price" fz={30} c="forest.9" data-testid="cart-total">
               Total: {formatMoney(cart?.total ?? 0)}
             </Text>
             <Button
-              size="md"
+              size="lg"
+              color="tangerine"
+              fullWidth
+              mt="lg"
+              rightSection={<IconArrowRight size={18} />}
               data-testid="checkout-button"
               disabled={items.length === 0}
               onClick={() => navigate("/checkout")}
             >
               Checkout
             </Button>
-          </Group>
-        </Group>
-      </Card>
+            <Group gap={6} justify="center" mt="md" c="dimmed">
+              <IconLock size={14} />
+              <Text fz="xs">Simulated payment, no real charge</Text>
+            </Group>
+          </Box>
+        </Grid.Col>
+      </Grid>
     </Container>
   );
 }

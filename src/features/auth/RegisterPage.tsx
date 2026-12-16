@@ -1,17 +1,6 @@
 import { useState } from "react";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Container,
-  Group,
-  Paper,
-  PasswordInput,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Alert, Anchor, Button, Group, PasswordInput, Stack, TextInput } from "@mantine/core";
+import { AuthShell } from "@/components/layout/AuthShell";
 import { useForm } from "@mantine/form";
 import { Link, useNavigate } from "react-router-dom";
 import type { RegisterRequest } from "@/types";
@@ -54,50 +43,52 @@ export function RegisterPage() {
   });
 
   return (
-    <Container size={460} py="xl">
-      <Title order={2} ta="center">
-        Create your account
-      </Title>
-      <Text c="dimmed" size="sm" ta="center" mt={4}>
-        Join Groceries Story to start shopping
-      </Text>
-
-      <Paper withBorder shadow="sm" p="lg" radius="md" mt="xl">
-        <form onSubmit={handleSubmit}>
-          <Stack>
-            {error && <Alert color="red" data-testid="register-error">{error}</Alert>}
-            <Group grow>
-              <TextInput label="First name" data-testid="register-first-name" withAsterisk {...form.getInputProps("firstName")} />
-              <TextInput label="Last name" data-testid="register-last-name" withAsterisk {...form.getInputProps("lastName")} />
-            </Group>
-            <TextInput
-              label="Email"
-              placeholder="you@example.com"
-              data-testid="register-email"
-              withAsterisk
-              {...form.getInputProps("email")}
-            />
-            <TextInput label="Phone" placeholder="+1 555 000 0000" data-testid="register-phone" withAsterisk {...form.getInputProps("phone")} />
-            <PasswordInput
-              label="Password"
-              placeholder="At least 8 characters"
-              data-testid="register-password"
-              withAsterisk
-              {...form.getInputProps("password")}
-            />
-            <Button type="submit" fullWidth loading={submitting} data-testid="register-submit">
-              Sign up
-            </Button>
-          </Stack>
-        </form>
-      </Paper>
-
-      <Text ta="center" mt="md" size="sm">
-        Already have an account?{" "}
-        <Anchor component={Link} to="/login">
-          Log in
-        </Anchor>
-      </Text>
-    </Container>
+    <AuthShell
+      eyebrow="Join the shop"
+      title={<>Create <em>your account</em></>}
+      subtitle="It takes a minute, and your first basket is waiting."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Anchor component={Link} to="/login" fw={700}>
+            Log in
+          </Anchor>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap="md">
+          {error && (
+            <Alert color="red" radius="lg" data-testid="register-error">
+              {error}
+            </Alert>
+          )}
+          <Group grow>
+            <TextInput label="First name" size="md" data-testid="register-first-name" withAsterisk {...form.getInputProps("firstName")} />
+            <TextInput label="Last name" size="md" data-testid="register-last-name" withAsterisk {...form.getInputProps("lastName")} />
+          </Group>
+          <TextInput
+            label="Email"
+            placeholder="you@example.com"
+            size="md"
+            data-testid="register-email"
+            withAsterisk
+            {...form.getInputProps("email")}
+          />
+          <TextInput label="Phone" placeholder="+1 555 000 0000" size="md" data-testid="register-phone" withAsterisk {...form.getInputProps("phone")} />
+          <PasswordInput
+            label="Password"
+            placeholder="At least 8 characters"
+            size="md"
+            data-testid="register-password"
+            withAsterisk
+            {...form.getInputProps("password")}
+          />
+          <Button type="submit" size="lg" color="tangerine" fullWidth mt="sm" loading={submitting} data-testid="register-submit">
+            Create account
+          </Button>
+        </Stack>
+      </form>
+    </AuthShell>
   );
 }

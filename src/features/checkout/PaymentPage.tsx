@@ -2,20 +2,21 @@ import { paymentSimulation } from "./paymentSimulation";
 import { useState } from "react";
 import {
   Alert,
+  Box,
   Button,
-  Card,
-  Center,
   Container,
   Divider,
   Group,
-  Loader,
   Radio,
+  SimpleGrid,
+  Skeleton,
   Stack,
   Text,
   ThemeIcon,
-  Title,
 } from "@mantine/core";
-import { IconCheck, IconCreditCard, IconX } from "@tabler/icons-react";
+import { IconCash, IconCheck, IconCreditCard, IconLock, IconX } from "@tabler/icons-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { LogoMark } from "@/components/brand/Logo";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { PaymentMethod } from "@/types";
 import { useOrder } from "@/api/orders";
@@ -34,16 +35,19 @@ export function PaymentPage() {
 
   if (isLoading) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <Container size="sm" py={48}>
+        <Skeleton h={48} w={260} mb={32} />
+        <Skeleton h={360} radius={28} />
+      </Container>
     );
   }
 
   if (isError || !order) {
     return (
-      <Container size="sm" py="md">
-        <Alert color="red">Order not found.</Alert>
+      <Container size="sm" py={48}>
+        <Alert color="red" radius="lg">
+          Order not found.
+        </Alert>
       </Container>
     );
   }
@@ -72,30 +76,42 @@ export function PaymentPage() {
   };
 
   return (
-    <Container size="sm" py="md">
-      <Title order={2} mb="md">
-        Payment
-      </Title>
+    <Container size="sm" py={48}>
+      <PageHeader eyebrow={`Order #${order.id}`} title={<>Time to <em>pay</em></>} subtitle="Step 2 of 2: choose how you would like to pay" />
 
-      <Card withBorder radius="md" padding="lg">
-        <Group justify="space-between">
-          <Text>Order #{order.id}</Text>
-          <Text c="dimmed">{order.status}</Text>
-        </Group>
-        <Divider my="sm" />
-        <Group justify="space-between">
-          <Text fw={700}>Amount due</Text>
-          <Text fw={700} size="lg">
-            {formatMoney(order.totalPrice)}
+      <Box className="surface" p="xl">
+        <Box
+          p="lg"
+          mb="xl"
+          style={{
+            borderRadius: 24,
+            color: "#fff",
+            background:
+              "radial-gradient(circle at 85% 0%, rgba(249,123,23,0.55), transparent 45%), var(--mantine-color-forest-9)",
+          }}
+        >
+          <Group justify="space-between" align="flex-start">
+            <div>
+              <Text fz="xs" fw={700} tt="uppercase" c="#a9c2b3" style={{ letterSpacing: "0.1em" }}>
+                Amount due
+              </Text>
+              <Text className="price" fz={44} lh={1.1}>
+                {formatMoney(order.totalPrice)}
+              </Text>
+            </div>
+            <LogoMark inverted size={40} />
+          </Group>
+          <Text fz="sm" c="#cfe0d5" mt="md">
+            {order.items.length} {order.items.length === 1 ? "product" : "products"} · Groceries Story
           </Text>
-        </Group>
+        </Box>
 
         {alreadyPaid ? (
-          <Stack align="center" gap="sm" mt="lg">
-            <ThemeIcon color="green" size="xl" radius="xl">
-              <IconCheck />
+          <Stack align="center" gap="sm" py="md">
+            <ThemeIcon color="forest" size={56} radius="xl">
+              <IconCheck size={28} />
             </ThemeIcon>
-            <Text>This order is already {order.status.toLowerCase()}.</Text>
+            <Text fw={600}>This order is already {order.status.toLowerCase().replace("_", " ")}.</Text>
             <Button component={Link} to={`/orders/${order.id}`}>
               View order
             </Button>
@@ -103,28 +119,41 @@ export function PaymentPage() {
         ) : (
           <>
             {failed && (
-              <Alert color="red" mt="md" icon={<IconX size={18} />} data-testid="payment-failed">
-                Payment failed. Please try again.
+              <Alert color="red" radius="lg" mb="lg" icon={<IconX size={18} />} data-testid="payment-failed" title="Payment failed">
+                Your card was not charged. Please try again.
               </Alert>
             )}
 
-            <Radio.Group
-              label="Payment method"
-              mt="md"
-              value={method}
-              onChange={(v) => setMethod(v as PaymentMethod)}
-            >
-              <Group mt="xs">
-                <Radio value="CARD" label="Card" />
-                <Radio value="CASH" label="Cash on delivery" />
-              </Group>
+            <Radio.Group label="Payment method" value={method} onChange={(v) => setMethod(v as PaymentMethod)}>
+              <SimpleGrid cols={2} mt="xs">
+                {(
+                  [
+                    { value: "CARD", label: "Card", hint: "Visa, Mastercard", icon: <IconCreditCard size={22} /> },
+                    { value: "CASH", label: "Cash", hint: "Pay on delivery", icon: <IconCash size={22} /> },
+                  ] as const
+                ).map((m) => (
+                  <Radio.Card key={m.value} value={m.value} radius="lg" p="md" style={{ borderWidth: 1.5 }}>
+                    <Group wrap="nowrap" gap="sm">
+                      <Radio.Indicator />
+                      <div style={{ flex: 1 }}>
+                        <Text fw={650}>{m.label}</Text>
+                        <Text fz="xs" c="dimmed">
+                          {m.hint}
+                        </Text>
+                      </div>
+                      {m.icon}
+                    </Group>
+                  </Radio.Card>
+                ))}
+              </SimpleGrid>
             </Radio.Group>
 
             <Button
               fullWidth
-              mt="lg"
-              size="md"
-              leftSection={<IconCreditCard size={18} />}
+              mt="xl"
+              size="lg"
+              color="tangerine"
+              leftSection={<IconLock size={18} />}
               data-testid="pay-button"
               loading={pay.isPending}
               onClick={handlePay}
@@ -132,11 +161,11 @@ export function PaymentPage() {
               Pay {formatMoney(order.totalPrice)}
             </Button>
 
-            <Divider my="md" />
+            <Divider my="lg" />
             <PaymentOutcomeToggle />
           </>
         )}
-      </Card>
+      </Box>
     </Container>
   );
 }

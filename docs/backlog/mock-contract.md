@@ -37,7 +37,8 @@ GET  /auth/me          (Bearer)                                  → 200 { user:
 ## Catalog — public reads  *(BK-11, BK-26)*
 
 ```
-GET /product?categoryId=&productTypeId=&vendorId=&minPrice=&maxPrice=&page=&size=  → 200 PageResponse<Product>
+GET /product?q=&categoryId=&productTypeId=&vendorId=&minPrice=&maxPrice=&sort=&page=&size=  → 200 PageResponse<Product>
+    # q: name/description contains (case-insensitive); sort: price-asc | price-desc | name | newest (default: id)
 GET /product/{id}                                                                  → 200 Product
 GET /category?page=&size=                                                          → 200 PageResponse<Category>
 GET /category/with-product-types                                                   → 200 CategoryTree[]
@@ -78,7 +79,7 @@ PATCH  /cart/items/{itemId}  body { quantity }        → 200 Cart
 DELETE /cart/items/{itemId}                           → 204
 ```
 ```ts
-type CartItem = { id; productId; productName; unitPrice; quantity; lineTotal; status: Status };
+type CartItem = { id; productId; productName; unitPrice; quantity; lineTotal; status: Status; imageUrl? };
 type Cart     = { id; items: CartItem[]; total };
 ```
 - Adding an **INACTIVE** product → `409`. `total` is server-computed.
@@ -106,7 +107,7 @@ PATCH /orders/{id}/status    body { status }        → 200 Order   (STAFF/ADMIN
 POST  /orders/{id}/cancel                           → 200 Order
 ```
 ```ts
-type OrderItem = { productId; productName; unitPrice; quantity; lineTotal };
+type OrderItem = { productId; productName; unitPrice; quantity; lineTotal; imageUrl? };
 type Order     = { id; userId; addressId; status: OrderStatus; totalPrice; items: OrderItem[]; createdAt; updatedAt };
 ```
 - `totalPrice` is **server-computed** from a price snapshot at purchase (never client-supplied).

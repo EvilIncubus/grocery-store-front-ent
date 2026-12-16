@@ -1,0 +1,100 @@
+/* App-wide touches that Mantine's theme can't express. */
+
+/* No global smooth scrolling: it breaks scroll-into-view for automation (WebDriver clicks mid-scroll).
+   Buttons that should glide call scrollIntoView({ behavior: "smooth" }) themselves. */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: #ffc799;
+  color: #1c2321;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  letter-spacing: -0.02em;
+}
+
+.mantine-Title-root em {
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* the white "surface" used for cards on the cream background */
+.surface {
+  background: #fff;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+}
+
+/* small uppercase label above headings */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mantine-color-tangerine-7);
+}
+
+.price {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* toasts sit below the sticky header so they never cover the basket or account menu */
+.mantine-Notifications-root[data-position^="top"] {
+  top: 84px;
+}
+
+@media (max-width: 400px) {
+  header .logo-wordmark {
+    display: none;
+  }
+}

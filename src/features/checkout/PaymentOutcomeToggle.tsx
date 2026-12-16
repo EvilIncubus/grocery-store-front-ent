@@ -31,7 +31,7 @@ export function PaymentOutcomeToggle() {
   if (!useMocks && !paymentSimulation.enabled) return null;
 
   return (
-    <Paper withBorder p="sm" radius="md" bg="var(--mantine-color-gray-0)" data-testid="payment-outcome-toggle">
+    <Paper withBorder p="sm" radius="lg" bg="var(--mantine-color-body)" data-testid="payment-outcome-toggle">
       <Stack gap={4}>
         <Text size="xs" c="dimmed" fw={600}>
           Dev: payment outcome

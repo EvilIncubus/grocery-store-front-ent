@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import {
   Alert,
+  Box,
   Button,
-  Card,
-  Center,
   Container,
   Divider,
+  Grid,
   Group,
-  Loader,
   Radio,
+  Skeleton,
   Stack,
-  Table,
   Text,
-  Title,
+  ThemeIcon,
 } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { IconArrowRight, IconMapPin, IconPlus } from "@tabler/icons-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/layout/EmptyState";
+import { Thumb } from "@/components/layout/Thumb";
+import basketArt from "@/assets/art/strawberries.svg";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { Link, useNavigate } from "react-router-dom";
@@ -44,9 +47,10 @@ export function CheckoutPage() {
 
   if (cartLoading || addrLoading) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <Container size="xl" py={48}>
+        <Skeleton h={48} w={300} mb={32} />
+        <Skeleton h={320} radius={28} />
+      </Container>
     );
   }
 
@@ -54,15 +58,17 @@ export function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <Container size="md" py="xl">
-        <Center>
-          <Stack align="center" gap="sm">
-            <Title order={3}>Your cart is empty</Title>
-            <Button component={Link} to="/">
-              Back to storefront
+      <Container size="md">
+        <EmptyState
+          art={basketArt}
+          title="Nothing to check out yet"
+          text="Your basket is empty. Add something tasty first."
+          action={
+            <Button component={Link} to="/" size="lg" color="tangerine">
+              Back to the shop
             </Button>
-          </Stack>
-        </Center>
+          }
+        />
       </Container>
     );
   }
@@ -96,79 +102,107 @@ export function CheckoutPage() {
   };
 
   return (
-    <Container size="lg" py="md">
-      <Title order={2} mb="md">
-        Checkout
-      </Title>
+    <Container size="xl" py={48}>
+      <PageHeader eyebrow="Checkout" title={<>Where should it <em>go?</em></>} subtitle="Step 1 of 2: delivery address and review" />
 
       {error && (
-        <Alert color="red" mb="md">
+        <Alert color="red" radius="lg" mb="lg">
           {error}
         </Alert>
       )}
 
-      <Group align="flex-start" grow>
-        <Card withBorder radius="md" padding="lg">
-          <Group justify="space-between" mb="sm">
-            <Title order={4}>Delivery address</Title>
-            <Button size="xs" variant="light" leftSection={<IconPlus size={16} />} onClick={open} data-testid="add-address">
-              Add new
-            </Button>
-          </Group>
+      <Grid gap="xl" align="flex-start">
+        <Grid.Col span={{ base: 12, md: 7 }}>
+          <Box className="surface" p="xl">
+            <Group justify="space-between" mb="lg">
+              <Group gap="sm">
+                <ThemeIcon size={40} radius="xl" color="forest" variant="light">
+                  <IconMapPin size={20} />
+                </ThemeIcon>
+                <Text fw={700} fz="lg">
+                  Delivery address
+                </Text>
+              </Group>
+              <Button variant="light" leftSection={<IconPlus size={16} />} onClick={open} data-testid="add-address">
+                Add new
+              </Button>
+            </Group>
 
-          {addresses && addresses.length === 0 ? (
-            <Text c="dimmed" size="sm">
-              No addresses yet — add one to continue.
+            {addresses && addresses.length === 0 ? (
+              <Text c="dimmed" size="sm">
+                No addresses yet. Add one to continue.
+              </Text>
+            ) : (
+              <Radio.Group value={selected} onChange={setSelected}>
+                <Stack gap="sm">
+                  {addresses?.map((a) => (
+                    <Radio.Card key={a.id} value={String(a.id)} radius="lg" p="md" style={{ borderWidth: 1.5 }}>
+                      <Group wrap="nowrap" align="flex-start">
+                        <Radio.Indicator />
+                        <div>
+                          <Text fw={650}>
+                            {a.street} {a.houseNumber}
+                            {a.apartment ? `, apt ${a.apartment}` : ""}
+                          </Text>
+                          <Text fz="sm" c="dimmed">
+                            {a.city} {a.postalCode}
+                          </Text>
+                        </div>
+                      </Group>
+                    </Radio.Card>
+                  ))}
+                </Stack>
+              </Radio.Group>
+            )}
+          </Box>
+        </Grid.Col>
+
+        <Grid.Col span={{ base: 12, md: 5 }}>
+          <Box className="surface" p="xl">
+            <Text fw={700} fz="lg" mb="md">
+              Your order
             </Text>
-          ) : (
-            <Radio.Group value={selected} onChange={setSelected}>
-              <Stack gap="xs">
-                {addresses?.map((a) => (
-                  <Radio
-                    key={a.id}
-                    value={String(a.id)}
-                    label={`${a.street} ${a.houseNumber}${a.apartment ? `, apt ${a.apartment}` : ""}, ${a.city} ${a.postalCode}`}
-                  />
-                ))}
-              </Stack>
-            </Radio.Group>
-          )}
-        </Card>
-
-        <Card withBorder radius="md" padding="lg">
-          <Title order={4} mb="sm">
-            Order summary
-          </Title>
-          <Table>
-            <Table.Tbody>
+            <Stack gap="sm">
               {items.map((item) => (
-                <Table.Tr key={item.id}>
-                  <Table.Td>
-                    {item.productName} × {item.quantity}
-                  </Table.Td>
-                  <Table.Td ta="right">{formatMoney(item.lineTotal)}</Table.Td>
-                </Table.Tr>
+                <Group key={item.id} wrap="nowrap" gap="sm">
+                  <Thumb src={item.imageUrl} alt="" size={48} />
+                  <Box style={{ flex: 1, minWidth: 0 }}>
+                    <Text fw={600} fz="sm" truncate>
+                      {item.productName}
+                    </Text>
+                    <Text fz="xs" c="dimmed">
+                      {item.quantity} × {formatMoney(item.unitPrice)}
+                    </Text>
+                  </Box>
+                  <Text fw={650} fz="sm">
+                    {formatMoney(item.lineTotal)}
+                  </Text>
+                </Group>
               ))}
-            </Table.Tbody>
-          </Table>
-          <Divider my="sm" />
-          <Group justify="space-between">
-            <Text fw={700}>Total</Text>
-            <Text fw={700}>{formatMoney(cart?.total ?? 0)}</Text>
-          </Group>
-          <Button
-            fullWidth
-            mt="md"
-            size="md"
-            data-testid="place-order"
-            disabled={!selected}
-            loading={createOrder.isPending}
-            onClick={placeOrder}
-          >
-            Place order
-          </Button>
-        </Card>
-      </Group>
+            </Stack>
+            <Divider my="lg" />
+            <Group justify="space-between" align="baseline">
+              <Text fw={700}>Total</Text>
+              <Text className="price" fz={30} c="forest.9">
+                {formatMoney(cart?.total ?? 0)}
+              </Text>
+            </Group>
+            <Button
+              fullWidth
+              mt="lg"
+              size="lg"
+              color="tangerine"
+              rightSection={<IconArrowRight size={18} />}
+              data-testid="place-order"
+              disabled={!selected}
+              loading={createOrder.isPending}
+              onClick={placeOrder}
+            >
+              Place order
+            </Button>
+          </Box>
+        </Grid.Col>
+      </Grid>
 
       <AddressFormModal
         opened={opened}

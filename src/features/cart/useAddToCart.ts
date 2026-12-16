@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { notifications } from "@mantine/notifications";
 import type { Product } from "@/types";
@@ -22,6 +23,14 @@ export function useAddToCart() {
   const addItem = useAddCartItem();
   const navigate = useNavigate();
   const location = useLocation();
+  const [lastAddedId, setLastAddedId] = useState<number | null>(null);
+
+  // the "Added" tick on a card fades back to "Add" after a moment
+  useEffect(() => {
+    if (lastAddedId === null) return;
+    const t = setTimeout(() => setLastAddedId(null), 1800);
+    return () => clearTimeout(t);
+  }, [lastAddedId]);
 
   const add = (product: Product, quantity = 1) => {
     if (product.status === "INACTIVE" || product.availableQuantity <= 0) {
@@ -38,11 +47,14 @@ export function useAddToCart() {
     addItem.mutate(
       { productId: product.id, quantity },
       {
-        onSuccess: () =>
+        onSuccess: () => {
+          setLastAddedId(product.id);
           notifications.show({
-            color: "green",
-            message: `Added ${quantity > 1 ? `${quantity} × ` : ""}${product.name} to cart`,
-          }),
+            color: "forest",
+            title: "Added to your basket",
+            message: `${quantity > 1 ? `${quantity} × ` : ""}${product.name}`,
+          });
+        },
         onError: (e) => {
           const status = (e as { response?: { status?: number } })?.response?.status;
           notifications.show({
@@ -59,5 +71,6 @@ export function useAddToCart() {
     add,
     isPending: addItem.isPending,
     pendingProductId: addItem.variables?.productId,
+    lastAddedId,
   };
 }

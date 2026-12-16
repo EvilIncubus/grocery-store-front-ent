@@ -11,7 +11,9 @@ import type {
 } from "@/types";
 
 function filterParams(filters: ProductFilters, page: number, size: number) {
-  const params: Record<string, number> = { page, size };
+  const params: Record<string, number | string> = { page, size };
+  if (filters.q) params.q = filters.q;
+  if (filters.sort) params.sort = filters.sort;
   if (filters.categoryId !== undefined) params.categoryId = filters.categoryId;
   if (filters.productTypeId !== undefined) params.productTypeId = filters.productTypeId;
   if (filters.vendorId !== undefined) params.vendorId = filters.vendorId;
