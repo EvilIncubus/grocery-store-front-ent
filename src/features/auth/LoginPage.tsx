@@ -103,12 +103,17 @@ export function LoginPage() {
           </Stack>
         </form>
 
-        <Divider my="md" label="Demo accounts" labelPosition="center" />
-        <Text size="xs" c="dimmed" ta="center">
-          customer@demo.io · staff@demo.io · admin@demo.io
-          <br />
-          password: password123
-        </Text>
+        {/* Local development only: hosted builds use different passwords and must not advertise accounts. */}
+        {import.meta.env.DEV && (
+          <>
+            <Divider my="md" label="Demo accounts" labelPosition="center" />
+            <Text size="xs" c="dimmed" ta="center">
+              customer@demo.io · staff@demo.io · admin@demo.io
+              <br />
+              password: password123
+            </Text>
+          </>
+        )}
       </Paper>
 
       <Text ta="center" mt="md" size="sm">
