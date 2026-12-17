@@ -8,7 +8,8 @@ export type EmailKind =
   | "PACKING"
   | "ON_THE_WAY"
   | "DELIVERED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "NEW_ORDER";
 
 export interface Email {
   id: number;
@@ -18,6 +19,8 @@ export interface Email {
   orderId: number;
   total: number;
   createdAt: string;
+  /** null on older rows, which were all customer mail */
+  audience?: "CUSTOMER" | "STAFF" | null;
 }
 
 export function useOutbox() {

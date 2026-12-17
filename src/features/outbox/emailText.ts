@@ -28,6 +28,10 @@ const TEXT: Record<EmailKind, { subject: (id: number) => string; body: (e: Email
     subject: (id) => t("Order #{0} was delivered", id),
     body: () => t("Enjoy! If something was especially good, leave it a review."),
   },
+  NEW_ORDER: {
+    subject: (id) => t("New order #{0} to pick", id),
+    body: (e) => t("{0} paid {1}. The order is waiting on the picking board.", e.firstName ?? "", formatMoney(e.total)),
+  },
   CANCELLED: {
     subject: (id) => t("Order #{0} was cancelled", id),
     body: (e) => t("The order for {0} is cancelled. Any payment has been refunded.", formatMoney(e.total)),
