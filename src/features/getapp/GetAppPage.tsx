@@ -17,7 +17,7 @@ function detect(): Device {
   return "desktop";
 }
 
-const installed = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+export const installed = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;

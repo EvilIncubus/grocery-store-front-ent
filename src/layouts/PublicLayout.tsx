@@ -20,6 +20,7 @@ import {
   IconChevronDown,
   IconHeart,
   IconMail,
+  IconDeviceMobile,
   IconLayoutDashboard,
   IconLogout,
   IconPackage,
@@ -65,6 +66,9 @@ function AccountMenu() {
         </Menu.Item>
         <Menu.Item component={Link} to="/orders" leftSection={<IconPackage size={17} />}>
           {t("Orders")}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/app" leftSection={<IconDeviceMobile size={17} />}>
+          {t("Get the app")}
         </Menu.Item>
         <Menu.Item component={Link} to="/emails" leftSection={<IconMail size={17} />}>
           {t("Emails")}
