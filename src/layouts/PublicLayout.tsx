@@ -123,6 +123,7 @@ function Footer() {
             <div className={classes.footerHeading}>{t("Account")}</div>
             <Stack gap={0}>
               <Link to="/recipes" className={classes.footerLink}>{t("Recipes")}</Link>
+              <Link to="/app" className={classes.footerLink}>{t("Get the app")}</Link>
               {isAuthenticated ? (
                 <>
                   <Link to="/orders" className={classes.footerLink}>{t("Orders")}</Link>
