@@ -7,6 +7,8 @@ export interface OrderItem {
   quantity: number;
   lineTotal: number;
   imageUrl?: string | null;
+  /** set when the line was sold on a use-by deal; unitPrice is then the deal price */
+  regularPrice?: number | null;
 }
 
 export interface Order {
@@ -18,6 +20,13 @@ export interface Order {
   items: OrderItem[];
   createdAt: string;
   updatedAt: string;
+  subtotal?: number;
+  discount?: number;
+  deliveryFee?: number;
+  promoCode?: string | null;
+  deliveryDate?: string | null;
+  customerName?: string;
+  deliverySlot?: string | null;
 }
 
 export interface Address {
@@ -31,6 +40,9 @@ export interface Address {
 
 export interface CreateOrderRequest {
   addressId: number;
+  deliveryDate?: string;
+  deliverySlot?: string;
+  promoCode?: string;
 }
 
 export interface AddressRequest {

@@ -1,3 +1,4 @@
+import { t, tr } from "@/i18n";
 import { useState } from "react";
 import { Button, Container, Group, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
@@ -26,8 +27,8 @@ export function ProductsPage() {
   const hardDelete = productHooks.useHardDelete();
   const crud = useCrud<Product>();
 
-  const typeOptions = (productTypes ?? []).map((t) => ({ value: String(t.id), label: t.name }));
-  const vendorOptions = (vendors ?? []).map((v) => ({ value: String(v.id), label: v.name }));
+  const typeOptions = (productTypes ?? []).map((t) => ({ value: String(t.id), label: tr(t.name) }));
+  const vendorOptions = (vendors ?? []).map((v) => ({ value: String(v.id), label: tr(v.name) }));
 
   const submit = async (values: FormValues) => {
     const body: ProductRequest = {
@@ -39,10 +40,10 @@ export function ProductsPage() {
     };
     if (crud.editing) {
       await update.mutateAsync({ id: crud.editing.id, body });
-      notifications.show({ color: "green", message: "Product updated" });
+      notifications.show({ color: "green", message: t("Product updated") });
     } else {
       await create.mutateAsync(body);
-      notifications.show({ color: "green", message: "Product created" });
+      notifications.show({ color: "green", message: t("Product created") });
     }
   };
 
@@ -52,7 +53,7 @@ export function ProductsPage() {
   const confirmDelete = () => {
     if (!crud.confirmTarget) return;
     hardDelete.mutate(crud.confirmTarget.id, {
-      onSuccess: () => notifications.show({ color: "green", message: "Product deleted" }),
+      onSuccess: () => notifications.show({ color: "green", message: t("Product deleted") }),
     });
     crud.setConfirmTarget(null);
   };
@@ -60,9 +61,9 @@ export function ProductsPage() {
   return (
     <Container size="xl" py="md">
       <Group justify="space-between" mb="md">
-        <Title order={2}>Products</Title>
+        <Title order={2}>{t("Products")}</Title>
         <Button leftSection={<IconPlus size={16} />} onClick={crud.openCreate}>
-          New product
+          {t("New product")}
         </Button>
       </Group>
 
@@ -76,31 +77,31 @@ export function ProductsPage() {
         onPageChange={setPage}
         columns={[
           { header: "", width: 64, render: (r) => <Thumb src={r.imageUrl} alt="" size={44} /> },
-          { header: "Name", render: (r) => <Text fw={600}>{r.name}</Text> },
-          { header: "Price", render: (r) => formatMoney(r.price), align: "right" },
-          { header: "Type", render: (r) => r.productType.name },
-          { header: "Vendor", render: (r) => r.vendor.name },
-          { header: "Stock", render: (r) => r.availableQuantity, align: "right" },
+          { header: t("Name"), render: (r) => <Text fw={600}>{tr(r.name)}</Text> },
+          { header: t("Price"), render: (r) => formatMoney(r.price), align: "right" },
+          { header: t("Type"), render: (r) => tr(r.productType.name) },
+          { header: t("Vendor"), render: (r) => r.vendor.name },
+          { header: t("Stock"), render: (r) => r.availableQuantity, align: "right" },
         ]}
         onEdit={crud.openEdit}
         onToggleStatus={toggleStatus}
         onDelete={isAdmin ? crud.setConfirmTarget : undefined}
-        deleteLabel="Delete (admin)"
-        emptyMessage="No products yet."
+        deleteLabel={t("Delete (admin)")}
+        emptyMessage={t("No products yet.")}
       />
 
       <ResourceFormModal
         opened={crud.formOpen}
         onClose={crud.closeForm}
-        title={crud.editing ? "Edit product" : "New product"}
+        title={crud.editing ? t("Edit product") : t("New product")}
         submitting={create.isPending || update.isPending}
         onSubmit={submit}
         fields={[
-          { name: "name", label: "Name", type: "text", required: true },
-          { name: "price", label: "Sale price", type: "number", required: true, min: 0 },
-          { name: "productTypeId", label: "Product type", type: "select", required: true, options: typeOptions },
-          { name: "vendorId", label: "Vendor", type: "select", required: true, options: vendorOptions },
-          { name: "description", label: "Description", type: "textarea" },
+          { name: "name", label: t("Name"), type: "text", required: true },
+          { name: "price", label: t("Sale price"), type: "number", required: true, min: 0 },
+          { name: "productTypeId", label: t("Product type"), type: "select", required: true, options: typeOptions },
+          { name: "vendorId", label: t("Vendor"), type: "select", required: true, options: vendorOptions },
+          { name: "description", label: t("Description"), type: "textarea" },
         ]}
         initialValues={{
           name: crud.editing?.name ?? "",
@@ -115,9 +116,9 @@ export function ProductsPage() {
         opened={!!crud.confirmTarget}
         onClose={() => crud.setConfirmTarget(null)}
         onConfirm={confirmDelete}
-        title="Delete product"
-        message={`Permanently delete "${crud.confirmTarget?.name}"? This cannot be undone.`}
-        confirmLabel="Delete"
+        title={t("Delete product")}
+        message={t("Permanently delete \"{0}\"? This cannot be undone.", crud.confirmTarget?.name)}
+        confirmLabel={t("Delete")}
         loading={hardDelete.isPending}
       />
     </Container>

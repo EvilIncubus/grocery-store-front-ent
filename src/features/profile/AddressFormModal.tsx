@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect } from "react";
 import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -24,10 +25,10 @@ export function AddressFormModal({ opened, onClose, onSubmit, initial, submittin
   const form = useForm<AddressRequest>({
     initialValues: empty,
     validate: {
-      city: (v) => (v.trim() ? null : "Required"),
-      street: (v) => (v.trim() ? null : "Required"),
-      houseNumber: (v) => (v.trim() ? null : "Required"),
-      postalCode: (v) => (v.trim() ? null : "Required"),
+      city: (v) => (v.trim() ? null : t("Required")),
+      street: (v) => (v.trim() ? null : t("Required")),
+      houseNumber: (v) => (v.trim() ? null : t("Required")),
+      postalCode: (v) => (v.trim() ? null : t("Required")),
     },
   });
 
@@ -55,22 +56,22 @@ export function AddressFormModal({ opened, onClose, onSubmit, initial, submittin
   });
 
   return (
-    <Modal opened={opened} onClose={onClose} title={initial ? "Edit address" : "Add address"} centered>
+    <Modal opened={opened} onClose={onClose} title={initial ? t("Edit address") : t("Add address")} centered>
       <form onSubmit={handleSubmit}>
         <Stack>
-          <TextInput label="City" data-testid="address-city" withAsterisk {...form.getInputProps("city")} />
-          <TextInput label="Street" data-testid="address-street" withAsterisk {...form.getInputProps("street")} />
+          <TextInput label={t("City")} data-testid="address-city" withAsterisk {...form.getInputProps("city")} />
+          <TextInput label={t("Street")} data-testid="address-street" withAsterisk {...form.getInputProps("street")} />
           <Group grow>
-            <TextInput label="House number" data-testid="address-house" withAsterisk {...form.getInputProps("houseNumber")} />
-            <TextInput label="Apartment" data-testid="address-apartment" {...form.getInputProps("apartment")} />
+            <TextInput label={t("House number")} data-testid="address-house" withAsterisk {...form.getInputProps("houseNumber")} />
+            <TextInput label={t("Apartment")} data-testid="address-apartment" {...form.getInputProps("apartment")} />
           </Group>
-          <TextInput label="Postal code" data-testid="address-postal" withAsterisk {...form.getInputProps("postalCode")} />
+          <TextInput label={t("Postal code")} data-testid="address-postal" withAsterisk {...form.getInputProps("postalCode")} />
           <Group justify="flex-end" mt="sm">
             <Button variant="subtle" onClick={onClose} type="button">
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" loading={submitting} data-testid="address-save">
-              Save
+              {t("Save")}
             </Button>
           </Group>
         </Stack>

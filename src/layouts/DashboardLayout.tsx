@@ -1,11 +1,16 @@
+import { LangSwitch } from "@/components/LangSwitch";
+import { t } from "@/i18n";
 import { useEffect } from "react";
 import { ActionIcon, AppShell, Avatar, Box, Burger, Button, Group, NavLink, ScrollArea, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconExternalLink, IconLogout } from "@tabler/icons-react";
 import { Link, NavLink as RouterNavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
+import { useLiveOrders } from "@/api/live";
+import { notifications } from "@mantine/notifications";
 import { getNavItems } from "@/components/nav";
 import { Logo } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** Shell for the STAFF/ADMIN back-office: collapsible navbar + header. */
 export function DashboardLayout() {
@@ -19,6 +24,11 @@ export function DashboardLayout() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   const isAdmin = user?.role === "ADMIN";
+  useLiveOrders(!!user, (push) => {
+    if (push.kind === "PAYMENT_RECEIVED") {
+      notifications.show({ color: "forest", title: t("New order to pick"), message: t("Order #{0} is paid.", push.orderId) });
+    }
+  });
 
   const handleLogout = () => {
     logout();
@@ -31,7 +41,7 @@ export function DashboardLayout() {
       navbar={{ width: 264, breakpoint: "sm", collapsed: { mobile: !opened } }}
       padding="lg"
       styles={{
-        header: { background: "rgba(251,248,242,0.85)", backdropFilter: "blur(12px)" },
+        header: { background: "var(--header-glass)", backdropFilter: "blur(12px)" },
         navbar: { background: "var(--mantine-color-forest-9)", borderRight: "none" },
       }}
     >
@@ -39,19 +49,21 @@ export function DashboardLayout() {
         <Group h="100%" px={{ base: "sm", sm: "lg" }} justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <Logo to={isAdmin ? "/admin" : "/staff"} suffix={isAdmin ? "Admin" : "Staff"} />
+            <Logo to={isAdmin ? "/admin" : "/staff"} suffix={isAdmin ? t("Admin") : t("Staff")} />
           </Group>
           <Group gap="xs" wrap="nowrap">
-            <Button component={Link} to="/" variant="subtle" color="dark" rightSection={<IconExternalLink size={15} />} visibleFrom="sm">
-              Storefront
+            <LangSwitch />
+            <ThemeToggle />
+            <Button component={Link} to="/" variant="subtle" color="ink" rightSection={<IconExternalLink size={15} />} visibleFrom="sm">
+              {t("Storefront")}
             </Button>
-            <ActionIcon component={Link} to="/" variant="subtle" color="dark" size={40} radius="xl" hiddenFrom="sm" aria-label="Storefront">
+            <ActionIcon component={Link} to="/" variant="subtle" color="ink" size={40} radius="xl" hiddenFrom="sm" aria-label={t("Storefront")}>
               <IconExternalLink size={19} />
             </ActionIcon>
             <Button variant="light" color="red" leftSection={<IconLogout size={16} />} onClick={handleLogout} visibleFrom="sm">
-              Log out
+              {t("Log out")}
             </Button>
-            <ActionIcon variant="light" color="red" size={40} radius="xl" hiddenFrom="sm" aria-label="Log out" onClick={handleLogout}>
+            <ActionIcon variant="light" color="red" size={40} radius="xl" hiddenFrom="sm" aria-label={t("Log out")} onClick={handleLogout}>
               <IconLogout size={19} />
             </ActionIcon>
           </Group>
@@ -61,7 +73,7 @@ export function DashboardLayout() {
       <AppShell.Navbar p="md">
         <AppShell.Section grow component={ScrollArea}>
           <Text fz={11} fw={700} c="#9fb5a7" tt="uppercase" px="sm" mb="xs" mt="xs" style={{ letterSpacing: "0.12em" }}>
-            Manage
+            {t("Manage")}
           </Text>
           <Stack gap={4}>
             {items.map((item) => {
@@ -99,7 +111,7 @@ export function DashboardLayout() {
                   {user?.firstName ? `${user.firstName} ${user.lastName ?? ""}` : user?.email}
                 </Text>
                 <Text fz="xs" c="#9fb5a7">
-                  {isAdmin ? "Administrator" : "Staff member"}
+                  {isAdmin ? t("Administrator") : t("Staff member")}
                 </Text>
               </div>
             </Group>

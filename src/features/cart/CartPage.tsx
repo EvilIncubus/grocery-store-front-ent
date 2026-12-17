@@ -1,6 +1,8 @@
+import { t, plural, tr } from "@/i18n";
 import {
   ActionIcon,
   Alert,
+  Badge,
   Anchor,
   Box,
   Button,
@@ -8,19 +10,25 @@ import {
   Divider,
   Grid,
   Group,
+  Progress,
   Skeleton,
   Stack,
   Table,
   Text,
 } from "@mantine/core";
-import { IconArrowLeft, IconArrowRight, IconLock, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight, IconFlame, IconLock, IconMinus, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/api/cart";
 import { formatMoney } from "@/lib/format";
+import { dealBreakdown } from "@/lib/deals";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Thumb } from "@/components/layout/Thumb";
 import basket from "@/assets/art/strawberries.svg";
+
+// mirrors CheckoutService; the checkout quote is what is actually charged
+const DELIVERY_FEE = 3.99;
+const FREE_DELIVERY_FROM = 35;
 
 export function CartPage() {
   const { data: cart, isLoading, isError } = useCart();
@@ -41,24 +49,25 @@ export function CartPage() {
     return (
       <Container size="md" py={48}>
         <Alert color="red" radius="lg">
-          Couldn&apos;t load your basket.
+          {t("Couldn't load your basket.")}
         </Alert>
       </Container>
     );
   }
 
   const items = cart?.items ?? [];
+  const toFree = Math.max(0, FREE_DELIVERY_FROM - (cart?.total ?? 0));
 
   if (items.length === 0) {
     return (
       <Container size="md">
         <EmptyState
           art={basket}
-          title="Your basket is empty"
-          text="The shelves are full of good things. Add a few and they will wait for you here."
+          title={t("Your basket is empty")}
+          text={t("The shelves are full of good things. Add a few and they will wait for you here.")}
           action={
             <Button component={Link} to="/" size="lg" color="tangerine">
-              Start shopping
+              {t("Start shopping")}
             </Button>
           }
         />
@@ -75,9 +84,9 @@ export function CartPage() {
   return (
     <Container size="xl" py={48}>
       <PageHeader
-        eyebrow="Your basket"
-        title={<>Almost <em>yours</em></>}
-        subtitle={`${units} ${units === 1 ? "item" : "items"} ready for checkout`}
+        eyebrow={t("Your basket")}
+        title={<>{t("Almost")}{" "}<em>{t("yours")}</em></>}
+        subtitle={t("{0} {1} ready for checkout", units, plural(units, "item", "items"))}
       />
 
       <Grid gap="xl" align="flex-start">
@@ -88,10 +97,10 @@ export function CartPage() {
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th w={72} />
-                    <Table.Th>Product</Table.Th>
-                    <Table.Th>Price</Table.Th>
-                    <Table.Th>Quantity</Table.Th>
-                    <Table.Th ta="right">Total</Table.Th>
+                    <Table.Th>{t("Product")}</Table.Th>
+                    <Table.Th>{t("Price")}</Table.Th>
+                    <Table.Th>{t("Quantity")}</Table.Th>
+                    <Table.Th ta="right">{t("Total")}</Table.Th>
                     <Table.Th w={44} />
                   </Table.Tr>
                 </Table.Thead>
@@ -99,19 +108,39 @@ export function CartPage() {
                   {items.map((item) => (
                     <Table.Tr key={item.id}>
                       <Table.Td>
-                        <Link to={`/product/${item.productId}`} aria-label={item.productName}>
+                        <Link to={`/product/${item.productId}`} aria-label={tr(item.productName)}>
                           <Thumb src={item.imageUrl} alt="" />
                         </Link>
                       </Table.Td>
-                      <Table.Td fw={650}>{item.productName}</Table.Td>
-                      <Table.Td c="dimmed">{formatMoney(item.unitPrice)}</Table.Td>
+                      <Table.Td>
+                        <Text fw={650}>{tr(item.productName)}</Text>
+                        {dealBreakdown(item) && (
+                          <Badge mt={4} size="sm" variant="light" color="tangerine" leftSection={<IconFlame size={11} />} style={{ textTransform: "none" }}>
+                            {dealBreakdown(item)}
+                          </Badge>
+                        )}
+                      </Table.Td>
+                      <Table.Td c="dimmed">
+                        {item.dealPrice != null ? (
+                          <>
+                            <Text component="span" c="tangerine.8" fw={650} fz="sm">
+                              {formatMoney(item.dealPrice)}
+                            </Text>{" "}
+                            <Text component="s" fz="xs" c="dimmed">
+                              {formatMoney(item.unitPrice)}
+                            </Text>
+                          </>
+                        ) : (
+                          formatMoney(item.unitPrice)
+                        )}
+                      </Table.Td>
                       <Table.Td>
                         <Group gap={2} wrap="nowrap" style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 999, width: "fit-content", padding: 2 }}>
                           <ActionIcon
                             variant="subtle"
-                            color="dark"
+                            color="ink"
                             radius="xl"
-                            aria-label={`One less ${item.productName}`}
+                            aria-label={t("One less {0}", tr(item.productName))}
                             disabled={busy || item.quantity <= 1}
                             onClick={() => setQty(item.id, item.quantity, item.quantity - 1)}
                           >
@@ -122,9 +151,9 @@ export function CartPage() {
                           </Text>
                           <ActionIcon
                             variant="subtle"
-                            color="dark"
+                            color="ink"
                             radius="xl"
-                            aria-label={`One more ${item.productName}`}
+                            aria-label={t("One more {0}", tr(item.productName))}
                             disabled={busy}
                             onClick={() => setQty(item.id, item.quantity, item.quantity + 1)}
                           >
@@ -140,7 +169,7 @@ export function CartPage() {
                           color="red"
                           variant="subtle"
                           radius="xl"
-                          aria-label={`Remove ${item.productName}`}
+                          aria-label={t("Remove {0}", tr(item.productName))}
                           disabled={busy}
                           onClick={() => removeItem.mutate(item.id)}
                         >
@@ -154,30 +183,36 @@ export function CartPage() {
             </Table.ScrollContainer>
           </Box>
           <Anchor component={Link} to="/" mt="lg" display="inline-flex" style={{ alignItems: "center", gap: 6 }} fw={600}>
-            <IconArrowLeft size={16} /> Keep shopping
+            <IconArrowLeft size={16} />{" "}{t("Keep shopping")}
           </Anchor>
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 4 }}>
           <Box className="surface" p="xl">
             <Text fw={700} fz="lg" mb="md">
-              Order summary
+              {t("Order summary")}
             </Text>
             <Stack gap={10}>
               <Group justify="space-between">
-                <Text c="dimmed">Items ({units})</Text>
+                <Text c="dimmed">{t("Items ({0})", units)}</Text>
                 <Text fw={600}>{formatMoney(cart?.total ?? 0)}</Text>
               </Group>
               <Group justify="space-between">
-                <Text c="dimmed">Delivery</Text>
-                <Text fw={600} c="forest.7">
-                  Free
+                <Text c="dimmed">{t("Delivery")}</Text>
+                <Text fw={600} c={toFree > 0 ? undefined : "forest.7"}>
+                  {toFree > 0 ? formatMoney(DELIVERY_FEE) : t("Free")}
                 </Text>
               </Group>
             </Stack>
+            <Box mt="md" data-testid="free-delivery">
+              <Progress value={Math.min(100, (100 * (cart?.total ?? 0)) / FREE_DELIVERY_FROM)} color={toFree > 0 ? "tangerine" : "forest"} size="md" radius="xl" />
+              <Text fz="xs" mt={6} c={toFree > 0 ? "dimmed" : "forest.7"} fw={toFree > 0 ? 400 : 650}>
+                {toFree > 0 ? t("Add {0} more for free delivery", formatMoney(toFree)) : t("You've got free delivery")}
+              </Text>
+            </Box>
             <Divider my="lg" />
-            <Text className="price" fz={30} c="forest.9" data-testid="cart-total">
-              Total: {formatMoney(cart?.total ?? 0)}
+            <Text className="price" fz={30} c="var(--brand-text)" data-testid="cart-total">
+              {t("Total: {0}", formatMoney(cart?.total ?? 0))}
             </Text>
             <Button
               size="lg"
@@ -189,11 +224,11 @@ export function CartPage() {
               disabled={items.length === 0}
               onClick={() => navigate("/checkout")}
             >
-              Checkout
+              {t("Checkout")}
             </Button>
             <Group gap={6} justify="center" mt="md" c="dimmed">
               <IconLock size={14} />
-              <Text fz="xs">Simulated payment, no real charge</Text>
+              <Text fz="xs">{t("Simulated payment, no real charge")}</Text>
             </Group>
           </Box>
         </Grid.Col>

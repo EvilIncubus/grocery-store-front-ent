@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { Alert, Anchor, Button, Group, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { AuthShell } from "@/components/layout/AuthShell";
@@ -16,11 +17,11 @@ export function RegisterPage() {
   const form = useForm<RegisterRequest>({
     initialValues: { firstName: "", lastName: "", email: "", password: "", phone: "" },
     validate: {
-      firstName: (v) => (v.trim() ? null : "Required"),
-      lastName: (v) => (v.trim() ? null : "Required"),
+      firstName: (v) => (v.trim() ? null : t("Required")),
+      lastName: (v) => (v.trim() ? null : t("Required")),
       email: (v) => (/^\S+@\S+\.\S+$/.test(v) ? null : "Enter a valid email"),
       password: (v) => (v.length >= 8 ? null : "At least 8 characters"),
-      phone: (v) => (v.trim() ? null : "Required"),
+      phone: (v) => (v.trim() ? null : t("Required")),
     },
   });
 
@@ -34,8 +35,8 @@ export function RegisterPage() {
       const status = (e as { response?: { status?: number } })?.response?.status;
       setError(
         status === 409
-          ? "An account with this email already exists."
-          : "Registration failed. Please try again.",
+          ? t("An account with this email already exists.")
+          : t("Registration failed. Please try again."),
       );
     } finally {
       setSubmitting(false);
@@ -44,14 +45,14 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="Join the shop"
-      title={<>Create <em>your account</em></>}
-      subtitle="It takes a minute, and your first basket is waiting."
+      eyebrow={t("Join the shop")}
+      title={<>{t("Create")}{" "}<em>{t("your account")}</em></>}
+      subtitle={t("It takes a minute, and your first basket is waiting.")}
       footer={
         <>
-          Already have an account?{" "}
+          {t("Already have an account?")}
           <Anchor component={Link} to="/login" fw={700}>
-            Log in
+            {t("Log in")}
           </Anchor>
         </>
       }
@@ -64,28 +65,28 @@ export function RegisterPage() {
             </Alert>
           )}
           <Group grow>
-            <TextInput label="First name" size="md" data-testid="register-first-name" withAsterisk {...form.getInputProps("firstName")} />
-            <TextInput label="Last name" size="md" data-testid="register-last-name" withAsterisk {...form.getInputProps("lastName")} />
+            <TextInput label={t("First name")} size="md" data-testid="register-first-name" withAsterisk {...form.getInputProps("firstName")} />
+            <TextInput label={t("Last name")} size="md" data-testid="register-last-name" withAsterisk {...form.getInputProps("lastName")} />
           </Group>
           <TextInput
-            label="Email"
+            label={t("Email")}
             placeholder="you@example.com"
             size="md"
             data-testid="register-email"
             withAsterisk
             {...form.getInputProps("email")}
           />
-          <TextInput label="Phone" placeholder="+1 555 000 0000" size="md" data-testid="register-phone" withAsterisk {...form.getInputProps("phone")} />
+          <TextInput label={t("Phone")} placeholder="+1 555 000 0000" size="md" data-testid="register-phone" withAsterisk {...form.getInputProps("phone")} />
           <PasswordInput
-            label="Password"
-            placeholder="At least 8 characters"
+            label={t("Password")}
+            placeholder={t("At least 8 characters")}
             size="md"
             data-testid="register-password"
             withAsterisk
             {...form.getInputProps("password")}
           />
           <Button type="submit" size="lg" color="tangerine" fullWidth mt="sm" loading={submitting} data-testid="register-submit">
-            Create account
+            {t("Create account")}
           </Button>
         </Stack>
       </form>

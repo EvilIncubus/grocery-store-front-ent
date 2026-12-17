@@ -11,7 +11,22 @@ import {
   SegmentedControl,
   Table,
   type MantineColorsTuple,
+  virtualColor,
 } from "@mantine/core";
+
+/** Greens-tinted charcoals for dark mode (Mantine's "dark" scale). */
+const dark: MantineColorsTuple = [
+  "#dfe7e1",
+  "#b9c4bd",
+  "#8e9c93",
+  "#56645c",
+  "#34413a",
+  "#28332d",
+  "#1d2621",
+  "#141b17",
+  "#0f1512",
+  "#0a0f0c",
+];
 
 /** Deep forest green: the brand colour. */
 const forest: MantineColorsTuple = [
@@ -65,7 +80,14 @@ export const BRAND = {
 };
 
 export const theme = createTheme({
-  colors: { forest, tangerine, berry },
+  colors: {
+    forest,
+    tangerine,
+    berry,
+    dark,
+    // quiet text buttons: ink on light pages, light grey on dark ones
+    ink: virtualColor({ name: "ink", light: "dark", dark: "gray" }),
+  },
   primaryColor: "forest",
   primaryShade: { light: 7, dark: 5 },
   defaultRadius: "lg",
@@ -108,5 +130,9 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     "--mantine-color-default-border": "#E8E1D3",
     "--mantine-color-dimmed": "#6B6F66",
   },
-  dark: {},
+  dark: {
+    "--mantine-color-body": "#111714",
+    "--mantine-color-default-border": "#2c3731",
+    "--mantine-color-dimmed": "#98a69d",
+  },
 });

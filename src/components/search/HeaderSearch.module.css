@@ -5,7 +5,7 @@
 }
 
 .input {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--mantine-color-default-border);
   height: 44px;
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
@@ -38,7 +38,7 @@
 
 .option[data-combobox-selected],
 .option:hover {
-  background: var(--mantine-color-forest-0);
+  background: var(--tint-forest);
   color: var(--mantine-color-text);
 }
 
@@ -48,7 +48,7 @@
 }
 
 .mark {
-  background: var(--mantine-color-tangerine-1);
+  background: var(--tint-tangerine-strong);
   color: inherit;
   border-radius: 4px;
   padding: 0 1px;
@@ -59,13 +59,13 @@
   border-top: 1px solid var(--mantine-color-default-border);
   border-radius: 0 0 14px 14px;
   padding: 12px 10px;
-  color: var(--mantine-color-forest-8);
+  color: var(--brand-text);
 }
 
 .all[data-combobox-selected],
 .all:hover {
-  background: var(--mantine-color-forest-0);
-  color: var(--mantine-color-forest-8);
+  background: var(--tint-forest);
+  color: var(--brand-text);
 }
 
 .empty {

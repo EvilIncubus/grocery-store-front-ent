@@ -1,3 +1,4 @@
+import { t, plural, tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -25,13 +26,14 @@ import {
   IconAdjustmentsHorizontal,
   IconArrowDown,
   IconArrowRight,
+  IconFlame,
   IconLeaf,
   IconSearch,
   IconSparkles,
 } from "@tabler/icons-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import type { CategoryTree, ProductFilters, ProductSort } from "@/types";
-import { useCategoryTree, useProducts, useVendors } from "@/api/catalog";
+import { useCategoryTree, useDeals, useProducts, useVendors } from "@/api/catalog";
 import { useAddToCart } from "@/features/cart/useAddToCart";
 import { ProductCard } from "./ProductCard";
 import { aisleLook } from "./aisles";
@@ -53,11 +55,11 @@ import donut from "@/assets/art/donut.svg";
 const PAGE_SIZE = 12;
 
 const SORTS: { value: string; label: string }[] = [
-  { value: "", label: "Featured" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-  { value: "name", label: "Name: A to Z" },
-  { value: "newest", label: "Newest first" },
+  { value: "", label: t("Featured") },
+  { value: "price-asc", label: t("Price: low to high") },
+  { value: "price-desc", label: t("Price: high to low") },
+  { value: "name", label: t("Name: A to Z") },
+  { value: "newest", label: t("Newest first") },
 ];
 
 const num = (v: string | null) => (v === null || v === "" || Number.isNaN(Number(v)) ? undefined : Number(v));
@@ -115,18 +117,17 @@ function Hero({ onShop }: { onShop: () => void }) {
                   <span className={classes.pillDot}>
                     <IconLeaf size={13} stroke={2.4} />
                   </span>
-                  Fresh from {vendors?.length ?? "our"} local producers
+                  {t("Fresh from")}{" "}{vendors?.length ?? t("our")}{" "}{t("local producers")}
                 </span>
                 <Title order={1} className={classes.heroTitle}>
-                  Good food, <em>gathered</em> daily.
+                  {t("Good food,")}{" "}<em>{t("gathered")}</em>{" "}{t("daily.")}
                 </Title>
                 <Text fz={{ base: 16, md: 18 }} c="#cfe0d5" maw={460} lh={1.65}>
-                  Morning-baked bread, orchard fruit and the pantry staples you reach for every week. Fill a basket in a
-                  minute, check out in two clicks.
+                  {t("Morning-baked bread, orchard fruit and the pantry staples you reach for every week. Fill a basket in a minute, check out in two clicks.")}
                 </Text>
                 <Group gap="sm">
                   <Button size="lg" color="tangerine" rightSection={<IconArrowDown size={18} />} onClick={onShop}>
-                    Start shopping
+                    {t("Start shopping")}
                   </Button>
                   <Button
                     size="lg"
@@ -135,14 +136,14 @@ function Hero({ onShop }: { onShop: () => void }) {
                     style={{ borderColor: "rgba(255,255,255,0.3)", color: "#fff" }}
                     onClick={() => document.getElementById("aisles")?.scrollIntoView({ behavior: "smooth" })}
                   >
-                    Browse aisles
+                    {t("Browse aisles")}
                   </Button>
                 </Group>
                 <Group gap={40} mt={8}>
                   {[
-                    { value: all?.totalElements, label: "Products" },
-                    { value: tree?.length, label: "Aisles" },
-                    { value: vendors?.length, label: "Producers" },
+                    { value: all?.totalElements, label: t("Products") },
+                    { value: tree?.length, label: t("Aisles") },
+                    { value: vendors?.length, label: t("Producers") },
                   ].map((s) => (
                     <div key={s.label}>
                       <div className={classes.stat}>{s.value ?? "–"}</div>
@@ -173,10 +174,10 @@ function Hero({ onShop }: { onShop: () => void }) {
                   <img src={sourdough} alt="" />
                   <div>
                     <Text fz={11} fw={700} tt="uppercase" c="tangerine.7" style={{ letterSpacing: "0.1em" }}>
-                      Out of the oven
+                      {t("Out of the oven")}
                     </Text>
                     <Text fw={650} fz={15}>
-                      Sourdough, still warm
+                      {t("Sourdough, still warm")}
                     </Text>
                   </div>
                 </div>
@@ -196,14 +197,14 @@ function Aisles({ tree, active, onPick }: { tree: CategoryTree[]; active?: numbe
         <Group justify="space-between" align="flex-end" mb={28}>
           <div>
             <span className="eyebrow">
-              <IconSparkles size={14} /> Shop by aisle
+              <IconSparkles size={14} />{" "}{t("Shop by aisle")}
             </span>
             <Title order={2} mt={6}>
-              Wander the <em>aisles</em>
+              {t("Wander the")}{" "}<em>{t("aisles")}</em>
             </Title>
           </div>
           <Text c="dimmed" maw={360} visibleFrom="sm">
-            Nine aisles, one basket. Pick one to jump straight to its shelves.
+            {t("Nine aisles, one basket. Pick one to jump straight to its shelves.")}
           </Text>
         </Group>
         <div className={classes.aisles}>
@@ -222,7 +223,7 @@ function Aisles({ tree, active, onPick }: { tree: CategoryTree[]; active?: numbe
                 <span className={classes.aisleArt} style={{ background: look.tint }}>
                   <img src={look.art} alt="" />
                 </span>
-                <span className={classes.aisleName}>{c.name}</span>
+                <span className={classes.aisleName}>{tr(c.name)}</span>
               </button>
             );
           })}
@@ -232,35 +233,79 @@ function Aisles({ tree, active, onPick }: { tree: CategoryTree[]; active?: numbe
   );
 }
 
+/** A shelf of stock close to its use-by date, selling cheaper so it goes to a kitchen and not the bin. */
+function RescueDeals() {
+  const { data } = useDeals();
+  const { add, isPending, pendingProductId, lastAddedId } = useAddToCart();
+  const deals = (data ?? []).filter((p) => p.availableQuantity > 0);
+  if (deals.length === 0) return null;
+  return (
+    <Container size="xl" pt={56}>
+      <div className={classes.rescue}>
+        <Group justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="sm">
+          <div>
+            <Group gap={8}>
+              <IconFlame size={18} color="var(--mantine-color-tangerine-6)" />
+              <span className="eyebrow">{t("Rescue deals")}</span>
+            </Group>
+            <Title order={2} mt={6}>
+              {t("Good food,")}{" "}<em>{t("best eaten soon")}</em>
+            </Title>
+            <Text c="dimmed" fz="sm" mt={6} maw={560}>
+              {t("These are close to their use-by date, so they are 30% off, or half price on the last day. Perfectly good, and they don't end up in the bin.")}
+            </Text>
+          </div>
+          <Badge size="lg" variant="light" color="tangerine" leftSection={<IconLeaf size={14} />}>
+            {deals.length} {plural(deals.length, "deal", "deals")}{" "}{t("today")}
+          </Badge>
+        </Group>
+        <div className={classes.rescueRow}>
+          {deals.map((p) => (
+            <div key={p.id} className={classes.rescueItem}>
+              <ProductCard
+                product={p}
+                testId="deal-card"
+                onAdd={(prod) => add(prod)}
+                adding={isPending && pendingProductId === p.id}
+                added={lastAddedId === p.id}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Container>
+  );
+}
+
 function Promos({ tree, onPick }: { tree: CategoryTree[]; onPick: (id: number) => void }) {
   const find = (name: string) => tree.find((c) => c.name.toLowerCase() === name)?.id;
   const promos = [
     {
       id: find("bakery"),
-      bg: "#FBF1E1",
-      eyebrow: "Bakery",
-      title: "Baked at dawn, on your table by noon",
-      text: "Croissants, sourdough and cinnamon rolls from Morning Bakery.",
+      bg: "var(--promo-bakery)",
+      eyebrow: t("Bakery"),
+      title: t("Baked at dawn, on your table by noon"),
+      text: t("Croissants, sourdough and cinnamon rolls from Morning Bakery."),
       art: [croissant, donut],
-      cta: "Shop the bakery",
+      cta: t("Shop the bakery"),
     },
     {
       id: find("produce"),
-      bg: "#FDECE6",
-      eyebrow: "In season",
-      title: "Fruit at its juiciest",
-      text: "Peaches, berries and golden pineapple, picked ripe.",
+      bg: "var(--promo-produce)",
+      eyebrow: t("In season"),
+      title: t("Fruit at its juiciest"),
+      text: t("Peaches, berries and golden pineapple, picked ripe."),
       art: [peaches, strawberries],
-      cta: "Shop fruit & veg",
+      cta: t("Shop fruit & veg"),
     },
     {
       id: find("beverages"),
-      bg: "#E3F4F3",
-      eyebrow: "Morning ritual",
-      title: "Your coffee, freshly roasted",
-      text: "Medium roast from Bean & Leaf, plus teas and juices.",
+      bg: "var(--promo-drinks)",
+      eyebrow: t("Morning ritual"),
+      title: t("Your coffee, freshly roasted"),
+      text: t("Medium roast from Bean & Leaf, plus teas and juices."),
       art: [coffee, lemonade],
-      cta: "Shop drinks",
+      cta: t("Shop drinks"),
     },
   ].filter((p) => p.id !== undefined);
 
@@ -279,14 +324,14 @@ function Promos({ tree, onPick }: { tree: CategoryTree[]; onPick: (id: number) =
             </Group>
             <Stack gap={8} mt="md">
               <Title order={3} fz={26}>
-                {p.title}
+                {tr(p.title)}
               </Title>
               <Text fz="sm" c="dimmed" maw={340}>
                 {p.text}
               </Text>
             </Stack>
             <Box mt="lg">
-              <Button color="dark" rightSection={<IconArrowRight size={16} />} onClick={() => onPick(p.id!)}>
+              <Button color="ink" rightSection={<IconArrowRight size={16} />} onClick={() => onPick(p.id!)}>
                 {p.cta}
               </Button>
             </Box>
@@ -369,9 +414,9 @@ export function StorefrontPage() {
   const category = tree?.find((c) => c.id === filters.categoryId);
   const typeOptions = useMemo(() => {
     const source = category ? category.productTypes : (tree ?? []).flatMap((c) => c.productTypes);
-    return source.map((t) => ({ value: String(t.id), label: t.name }));
+    return source.map((t) => ({ value: String(t.id), label: tr(t.name) }));
   }, [tree, category]);
-  const vendorOptions = (vendors ?? []).map((v) => ({ value: String(v.id), label: v.name }));
+  const vendorOptions = (vendors ?? []).map((v) => ({ value: String(v.id), label: tr(v.name) }));
   const typeName = typeOptions.find((t) => t.value === String(filters.productTypeId))?.label;
   const vendorName = vendorOptions.find((v) => v.value === String(filters.vendorId))?.label;
 
@@ -388,30 +433,31 @@ export function StorefrontPage() {
     <>
       <Hero onShop={scrollToCatalog} />
       {tree && tree.length > 0 && <Aisles tree={tree} active={filters.categoryId} onPick={pickCategory} />}
+      <RescueDeals />
       {tree && <Promos tree={tree} onPick={pickCategory} />}
 
       <Container size="xl" pt={72} id="catalog">
         <div ref={catalogRef} style={{ scrollMarginTop: 72 }} />
         <Group justify="space-between" align="flex-end" mb="md">
           <div>
-            <span className="eyebrow">The market</span>
+            <span className="eyebrow">{t("The market")}</span>
             <Title order={2} mt={6}>
               {filters.q ? (
                 <>
-                  Results for <em>“{filters.q}”</em>
+                  {t("Results for")}{" "}<em>“{filters.q}”</em>
                 </>
               ) : category ? (
                 category.name
               ) : (
                 <>
-                  Everything <em>in store</em>
+                  {t("Everything")}{" "}<em>{t("in store")}</em>
                 </>
               )}
             </Title>
           </div>
           {data && (
             <Text c="dimmed" fz="sm">
-              {data.totalElements} {data.totalElements === 1 ? "product" : "products"}
+              {data.totalElements} {plural(data.totalElements, "product", "products")}
             </Text>
           )}
         </Group>
@@ -421,10 +467,10 @@ export function StorefrontPage() {
             <TextInput
               value={search}
               onChange={(e) => setSearch(e.currentTarget.value)}
-              placeholder="Search the shelves"
-              aria-label="Search the catalog"
+              placeholder={t("Search the shelves")}
+              aria-label={t("Search the catalog")}
               leftSection={<IconSearch size={17} />}
-              rightSection={search ? <CloseButton size="sm" aria-label="Clear search" onClick={() => setSearch("")} /> : null}
+              rightSection={search ? <CloseButton size="sm" aria-label={t("Clear search")} onClick={() => setSearch("")} /> : null}
               radius="xl"
               className={classes.toolbarSearch}
             />
@@ -434,7 +480,7 @@ export function StorefrontPage() {
                 className={`${classes.chip} ${filters.categoryId === undefined ? classes.chipActive : ""}`}
                 onClick={() => update({ categoryId: undefined, productTypeId: undefined })}
               >
-                All
+                {t("All")}
               </button>
               {(tree ?? []).map((c) => (
                 <button
@@ -443,7 +489,7 @@ export function StorefrontPage() {
                   className={`${classes.chip} ${filters.categoryId === c.id ? classes.chipActive : ""}`}
                   onClick={() => update({ categoryId: c.id, productTypeId: undefined })}
                 >
-                  {c.name}
+                  {tr(c.name)}
                 </button>
               ))}
             </div>
@@ -452,7 +498,7 @@ export function StorefrontPage() {
               value={filters.sort ?? ""}
               onChange={(v) => update({ sort: (v || undefined) as ProductSort | undefined })}
               allowDeselect={false}
-              aria-label="Sort products"
+              aria-label={t("Sort products")}
               radius="xl"
               w={200}
               visibleFrom="md"
@@ -463,7 +509,7 @@ export function StorefrontPage() {
               <Popover.Target>
                 <Indicator label={extraFilters} size={18} disabled={extraFilters === 0} color="tangerine" offset={4}>
                   <Button variant="default" leftSection={<IconAdjustmentsHorizontal size={17} />} style={{ flex: "none" }}>
-                    Filters
+                    {t("Filters")}
                   </Button>
                 </Indicator>
               </Popover.Target>
@@ -471,7 +517,7 @@ export function StorefrontPage() {
                 <Stack gap="md">
                   <Select
                     hiddenFrom="md"
-                    label="Sort by"
+                    label={t("Sort by")}
                     data={SORTS}
                     value={filters.sort ?? ""}
                     allowDeselect={false}
@@ -479,8 +525,8 @@ export function StorefrontPage() {
                     comboboxProps={{ withinPortal: false }}
                   />
                   <Select
-                    label="Product type"
-                    placeholder="Any type"
+                    label={t("Product type")}
+                    placeholder={t("Any type")}
                     data={typeOptions}
                     value={filters.productTypeId !== undefined ? String(filters.productTypeId) : null}
                     onChange={(v) => update({ productTypeId: num(v) })}
@@ -489,8 +535,8 @@ export function StorefrontPage() {
                     comboboxProps={{ withinPortal: false }}
                   />
                   <Select
-                    label="Producer"
-                    placeholder="Any producer"
+                    label={t("Producer")}
+                    placeholder={t("Any producer")}
                     data={vendorOptions}
                     value={filters.vendorId !== undefined ? String(filters.vendorId) : null}
                     onChange={(v) => update({ vendorId: num(v) })}
@@ -500,7 +546,7 @@ export function StorefrontPage() {
                   />
                   <Group grow gap="xs">
                     <NumberInput
-                      label="Min price"
+                      label={t("Min price")}
                       placeholder="0"
                       min={0}
                       prefix="$"
@@ -509,12 +555,12 @@ export function StorefrontPage() {
                       onChange={(v) => update({ minPrice: v === "" ? undefined : Number(v) })}
                     />
                     <NumberInput
-                      label="Max price"
-                      placeholder="Any"
+                      label={t("Max price")}
+                      placeholder={t("Any")}
                       min={0}
                       prefix="$"
                       value={filters.maxPrice ?? ""}
-                      error={priceInvalid ? "Max < min" : undefined}
+                      error={priceInvalid ? t("Max < min") : undefined}
                       onChange={(v) => update({ maxPrice: v === "" ? undefined : Number(v) })}
                     />
                   </Group>
@@ -524,7 +570,7 @@ export function StorefrontPage() {
                     disabled={extraFilters === 0}
                     onClick={() => update({ productTypeId: undefined, vendorId: undefined, minPrice: undefined, maxPrice: undefined })}
                   >
-                    Reset these filters
+                    {t("Reset these filters")}
                   </Button>
                 </Stack>
               </Popover.Dropdown>
@@ -534,13 +580,13 @@ export function StorefrontPage() {
           {(typeName || vendorName || filters.minPrice !== undefined || filters.maxPrice !== undefined) && (
             <Group gap={8} mt={10}>
               {typeName && (
-                <Badge variant="light" size="lg" rightSection={<CloseButton size="xs" aria-label="Remove type filter" onClick={() => update({ productTypeId: undefined })} />}>
-                  {typeName}
+                <Badge variant="light" size="lg" rightSection={<CloseButton size="xs" aria-label={t("Remove type filter")} onClick={() => update({ productTypeId: undefined })} />}>
+                  {tr(typeName)}
                 </Badge>
               )}
               {vendorName && (
-                <Badge variant="light" size="lg" rightSection={<CloseButton size="xs" aria-label="Remove producer filter" onClick={() => update({ vendorId: undefined })} />}>
-                  {vendorName}
+                <Badge variant="light" size="lg" rightSection={<CloseButton size="xs" aria-label={t("Remove producer filter")} onClick={() => update({ vendorId: undefined })} />}>
+                  {tr(vendorName)}
                 </Badge>
               )}
               {(filters.minPrice !== undefined || filters.maxPrice !== undefined) && (
@@ -548,9 +594,9 @@ export function StorefrontPage() {
                   variant="light"
                   size="lg"
                   color={priceInvalid ? "red" : undefined}
-                  rightSection={<CloseButton size="xs" aria-label="Remove price filter" onClick={() => update({ minPrice: undefined, maxPrice: undefined })} />}
+                  rightSection={<CloseButton size="xs" aria-label={t("Remove price filter")} onClick={() => update({ minPrice: undefined, maxPrice: undefined })} />}
                 >
-                  ${filters.minPrice ?? 0} – {filters.maxPrice !== undefined ? `$${filters.maxPrice}` : "any"}
+                  ${filters.minPrice ?? 0} – {filters.maxPrice !== undefined ? `$${filters.maxPrice}` : t("any")}
                 </Badge>
               )}
             </Group>
@@ -561,9 +607,8 @@ export function StorefrontPage() {
           {isLoading && (
             <>
               {slow && (
-                <Alert color="tangerine" variant="light" radius="lg" mb="lg" title="Waking up the shop…">
-                  The store runs on free hosting that naps when nobody is around. The first visit can take up to a
-                  minute; after that everything is quick.
+                <Alert color="tangerine" variant="light" radius="lg" mb="lg" title={t("Waking up the shop…")}>
+                  {t("The store runs on free hosting that naps when nobody is around. The first visit can take up to a minute; after that everything is quick.")}
                 </Alert>
               )}
               <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing={{ base: "sm", md: "lg" }}>
@@ -576,7 +621,7 @@ export function StorefrontPage() {
 
           {isError && (
             <Alert color="red" radius="lg">
-              Couldn&apos;t load products. Please try again.
+              {t("Couldn't load products. Please try again.")}
             </Alert>
           )}
 
@@ -584,14 +629,14 @@ export function StorefrontPage() {
             <div className={classes.empty}>
               <img src={avocado} alt="" />
               <Title order={3} mt="lg">
-                Nothing on this shelf
+                {t("Nothing on this shelf")}
               </Title>
               <Text c="dimmed" mt={6}>
-                Try a different word, or clear the filters to see everything.
+                {t("Try a different word, or clear the filters to see everything.")}
               </Text>
               {anyFilter && (
                 <Button mt="lg" variant="light" onClick={() => { setSearch(""); clear(); }}>
-                  Clear all filters
+                  {t("Clear all filters")}
                 </Button>
               )}
             </div>
@@ -625,7 +670,7 @@ export function StorefrontPage() {
                   />
                 )}
                 <Text fz="sm" c="dimmed">
-                  Showing {from}–{to} of {data.totalElements}
+                  {t("Showing {0}–{1} of {2}", from, to, data.totalElements)}
                 </Text>
               </Stack>
             </>

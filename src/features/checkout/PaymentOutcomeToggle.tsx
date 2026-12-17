@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Paper, SegmentedControl, Stack, Text } from "@mantine/core";
 import { paymentSimulation, type SimulatedOutcome } from "./paymentSimulation";
@@ -34,14 +35,14 @@ export function PaymentOutcomeToggle() {
     <Paper withBorder p="sm" radius="lg" bg="var(--mantine-color-body)" data-testid="payment-outcome-toggle">
       <Stack gap={4}>
         <Text size="xs" c="dimmed" fw={600}>
-          Dev: payment outcome
+          {t("Dev: payment outcome")}
         </Text>
         <SegmentedControl
           size="xs"
           value={outcome}
           data={[
-            { value: "SUCCESS", label: "Success" },
-            { value: "FAILED", label: "Fail" },
+            { value: "SUCCESS", label: t("Success") },
+            { value: "FAILED", label: t("Fail") },
           ]}
           onChange={(v) => {
             const next = v as SimulatedOutcome;

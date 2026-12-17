@@ -1,3 +1,5 @@
+import { t, plural } from "@/i18n";
+import { statusLabel } from "@/components/OrderStatusBadge";
 import { paymentSimulation } from "./paymentSimulation";
 import { useState } from "react";
 import {
@@ -46,7 +48,7 @@ export function PaymentPage() {
     return (
       <Container size="sm" py={48}>
         <Alert color="red" radius="lg">
-          Order not found.
+          {t("Order not found.")}
         </Alert>
       </Container>
     );
@@ -77,7 +79,7 @@ export function PaymentPage() {
 
   return (
     <Container size="sm" py={48}>
-      <PageHeader eyebrow={`Order #${order.id}`} title={<>Time to <em>pay</em></>} subtitle="Step 2 of 2: choose how you would like to pay" />
+      <PageHeader eyebrow={t("Order #{0}", order.id)} title={<>{t("Time to")}{" "}<em>{t("pay")}</em></>} subtitle={t("Step 2 of 2: choose how you would like to pay")} />
 
       <Box className="surface" p="xl">
         <Box
@@ -93,7 +95,7 @@ export function PaymentPage() {
           <Group justify="space-between" align="flex-start">
             <div>
               <Text fz="xs" fw={700} tt="uppercase" c="#a9c2b3" style={{ letterSpacing: "0.1em" }}>
-                Amount due
+                {t("Amount due")}
               </Text>
               <Text className="price" fz={44} lh={1.1}>
                 {formatMoney(order.totalPrice)}
@@ -102,7 +104,7 @@ export function PaymentPage() {
             <LogoMark inverted size={40} />
           </Group>
           <Text fz="sm" c="#cfe0d5" mt="md">
-            {order.items.length} {order.items.length === 1 ? "product" : "products"} · Groceries Story
+            {order.items.length} {plural(order.items.length, "product", "products")}{" "}{t("· Groceries Story")}
           </Text>
         </Box>
 
@@ -111,25 +113,25 @@ export function PaymentPage() {
             <ThemeIcon color="forest" size={56} radius="xl">
               <IconCheck size={28} />
             </ThemeIcon>
-            <Text fw={600}>This order is already {order.status.toLowerCase().replace("_", " ")}.</Text>
+            <Text fw={600}>{t("This order is already {0}.", statusLabel(order.status).toLowerCase())}</Text>
             <Button component={Link} to={`/orders/${order.id}`}>
-              View order
+              {t("View order")}
             </Button>
           </Stack>
         ) : (
           <>
             {failed && (
-              <Alert color="red" radius="lg" mb="lg" icon={<IconX size={18} />} data-testid="payment-failed" title="Payment failed">
-                Your card was not charged. Please try again.
+              <Alert color="red" radius="lg" mb="lg" icon={<IconX size={18} />} data-testid="payment-failed" title={t("Payment failed")}>
+                {t("Your card was not charged. Please try again.")}
               </Alert>
             )}
 
-            <Radio.Group label="Payment method" value={method} onChange={(v) => setMethod(v as PaymentMethod)}>
+            <Radio.Group label={t("Payment method")} value={method} onChange={(v) => setMethod(v as PaymentMethod)}>
               <SimpleGrid cols={2} mt="xs">
                 {(
                   [
-                    { value: "CARD", label: "Card", hint: "Visa, Mastercard", icon: <IconCreditCard size={22} /> },
-                    { value: "CASH", label: "Cash", hint: "Pay on delivery", icon: <IconCash size={22} /> },
+                    { value: "CARD", label: t("Card"), hint: t("Visa, Mastercard"), icon: <IconCreditCard size={22} /> },
+                    { value: "CASH", label: t("Cash"), hint: t("Pay on delivery"), icon: <IconCash size={22} /> },
                   ] as const
                 ).map((m) => (
                   <Radio.Card key={m.value} value={m.value} radius="lg" p="md" style={{ borderWidth: 1.5 }}>
@@ -158,7 +160,7 @@ export function PaymentPage() {
               loading={pay.isPending}
               onClick={handlePay}
             >
-              Pay {formatMoney(order.totalPrice)}
+              {t("Pay {0}", formatMoney(order.totalPrice))}
             </Button>
 
             <Divider my="lg" />

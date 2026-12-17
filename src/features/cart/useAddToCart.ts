@@ -1,3 +1,4 @@
+import { t, tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { notifications } from "@mantine/notifications";
@@ -34,7 +35,7 @@ export function useAddToCart() {
 
   const add = (product: Product, quantity = 1) => {
     if (product.status === "INACTIVE" || product.availableQuantity <= 0) {
-      notifications.show({ color: "red", message: `${product.name} is unavailable` });
+      notifications.show({ color: "red", message: t("{0} is unavailable", tr(product.name)) });
       return;
     }
 
@@ -51,7 +52,7 @@ export function useAddToCart() {
           setLastAddedId(product.id);
           notifications.show({
             color: "forest",
-            title: "Added to your basket",
+            title: t("Added to your basket"),
             message: `${quantity > 1 ? `${quantity} × ` : ""}${product.name}`,
           });
         },
@@ -60,7 +61,7 @@ export function useAddToCart() {
           notifications.show({
             color: "red",
             message:
-              status === 409 ? `${product.name} is no longer available` : "Couldn't add to cart",
+              status === 409 ? t("{0} is no longer available", tr(product.name)) : t("Couldn't add to cart"),
           });
         },
       },

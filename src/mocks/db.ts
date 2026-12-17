@@ -203,6 +203,11 @@ export function toBatchDTO(b: BatchRow): Batch {
     expirationDate: b.expirationDate,
     status: b.status,
     createdAt: b.createdAt,
+    stage: "IN_STOCK",
+    initialQuantity: b.quantity,
+    receivedAt: b.createdAt,
+    productName: db.products.find((p) => p.id === b.productId)?.name ?? `#${b.productId}`,
+    vendorName: "",
   };
 }
 

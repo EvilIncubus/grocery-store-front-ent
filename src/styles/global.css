@@ -27,9 +27,37 @@ h4 {
   font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
-/* the white "surface" used for cards on the cream background */
+/* colours that differ between light and dark mode */
+:root {
+  --surface: #fff;
+  --tint-forest: var(--mantine-color-forest-0);
+  --tint-tangerine: var(--mantine-color-tangerine-0);
+  --tint-tangerine-strong: var(--mantine-color-tangerine-1);
+  --tint-tangerine-line: var(--mantine-color-tangerine-2);
+  --brand-text: var(--mantine-color-forest-9);
+  --header-glass: rgba(251, 248, 242, 0.85);
+  --promo-bakery: #fbf1e1;
+  --promo-produce: #fdece6;
+  --promo-drinks: #e3f4f3;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --surface: #19211d;
+  --brand-text: var(--mantine-color-forest-2);
+  --header-glass: rgba(17, 23, 20, 0.85);
+  --promo-bakery: #2b2519;
+  --promo-produce: #2c1f1b;
+  --promo-drinks: #172a2a;
+  /* Mantine's own colour steps stay untouched: light badges use them as text colour */
+  --tint-forest: rgba(85, 168, 122, 0.16);
+  --tint-tangerine: rgba(239, 111, 6, 0.1);
+  --tint-tangerine-strong: rgba(239, 111, 6, 0.24);
+  --tint-tangerine-line: rgba(239, 111, 6, 0.36);
+}
+
+/* the "surface" used for cards on the page background */
 .surface {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-xl);
 }
@@ -96,5 +124,21 @@ h4 {
 @media (max-width: 400px) {
   header .logo-wordmark {
     display: none;
+  }
+}
+
+/* receipts: only the sheet goes on paper */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 }

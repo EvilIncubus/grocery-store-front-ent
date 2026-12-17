@@ -1,3 +1,5 @@
+import { LangSwitch } from "@/components/LangSwitch";
+import { t, tr } from "@/i18n";
 import { useEffect } from "react";
 import {
   ActionIcon,
@@ -14,7 +16,10 @@ import {
 } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
 import {
+  IconChefHat,
   IconChevronDown,
+  IconHeart,
+  IconMail,
   IconLayoutDashboard,
   IconLogout,
   IconPackage,
@@ -25,9 +30,12 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 import { roleHome } from "@/auth/roleHome";
 import { CartButton } from "@/components/CartButton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/brand/Logo";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { useCategoryTree } from "@/api/catalog";
+import { useLiveOrders } from "@/api/live";
+import { notifications } from "@mantine/notifications";
 import classes from "./PublicLayout.module.css";
 
 function AccountMenu() {
@@ -39,7 +47,7 @@ function AccountMenu() {
   return (
     <Menu shadow="lg" width={220} position="bottom-end" radius="lg">
       <Menu.Target>
-        <UnstyledButton aria-label="Account menu">
+        <UnstyledButton aria-label={t("Account menu")}>
           <Group gap={6} wrap="nowrap">
             <Avatar color="tangerine" variant="filled" radius="xl" size={40}>
               {initials}
@@ -50,16 +58,25 @@ function AccountMenu() {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>
-          {user.firstName ? `Hi, ${user.firstName}` : user.email}
+          {user.firstName ? t("Hi, {0}", user.firstName) : user.email}
         </Menu.Label>
         <Menu.Item component={Link} to="/cart" leftSection={<IconShoppingBag size={17} />}>
-          Basket
+          {t("Basket")}
         </Menu.Item>
         <Menu.Item component={Link} to="/orders" leftSection={<IconPackage size={17} />}>
-          Orders
+          {t("Orders")}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/emails" leftSection={<IconMail size={17} />}>
+          {t("Emails")}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/favourites" leftSection={<IconHeart size={17} />}>
+          {t("Favourites")}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/recipes" leftSection={<IconChefHat size={17} />}>
+          {t("Recipes")}
         </Menu.Item>
         <Menu.Item component={Link} to="/profile" leftSection={<IconUserCircle size={17} />}>
-          Profile
+          {t("Profile")}
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item
@@ -70,7 +87,7 @@ function AccountMenu() {
             navigate("/");
           }}
         >
-          Log out
+          {t("Log out")}
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>
@@ -88,52 +105,51 @@ function Footer() {
             <Stack gap="md" maw={320}>
               <Logo inverted />
               <Text c="#c8d8cd" fz="sm" lh={1.7}>
-                A neighbourhood grocery, online. Bread from the morning bake, fruit from the orchard, and a
-                checkout that takes seconds.
+                {t("A neighbourhood grocery, online. Bread from the morning bake, fruit from the orchard, and a checkout that takes seconds.")}
               </Text>
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 6, md: 3 }}>
-            <div className={classes.footerHeading}>Aisles</div>
+            <div className={classes.footerHeading}>{t("Aisles")}</div>
             <Stack gap={0}>
               {(tree ?? []).slice(0, 9).map((c) => (
                 <Link key={c.id} to={`/?category=${c.id}`} state={{ scrollToCatalog: true }} className={classes.footerLink}>
-                  {c.name}
+                  {tr(c.name)}
                 </Link>
               ))}
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 6, md: 2 }}>
-            <div className={classes.footerHeading}>Account</div>
+            <div className={classes.footerHeading}>{t("Account")}</div>
             <Stack gap={0}>
+              <Link to="/recipes" className={classes.footerLink}>{t("Recipes")}</Link>
               {isAuthenticated ? (
                 <>
-                  <Link to="/orders" className={classes.footerLink}>Orders</Link>
-                  <Link to="/profile" className={classes.footerLink}>Profile</Link>
-                  <Link to="/cart" className={classes.footerLink}>Basket</Link>
+                  <Link to="/orders" className={classes.footerLink}>{t("Orders")}</Link>
+                  <Link to="/profile" className={classes.footerLink}>{t("Profile")}</Link>
+                  <Link to="/cart" className={classes.footerLink}>{t("Basket")}</Link>
                 </>
               ) : (
                 <>
-                  <Link to="/login" className={classes.footerLink}>Log in</Link>
-                  <Link to="/register" className={classes.footerLink}>Create account</Link>
+                  <Link to="/login" className={classes.footerLink}>{t("Log in")}</Link>
+                  <Link to="/register" className={classes.footerLink}>{t("Create account")}</Link>
                 </>
               )}
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 3 }}>
-            <div className={classes.footerHeading}>About this shop</div>
+            <div className={classes.footerHeading}>{t("About this shop")}</div>
             <Text c="#c8d8cd" fz="sm" lh={1.7}>
-              Groceries Story is a demo store built to show a full shopping flow. Payments are simulated, so no
-              real money moves and nothing is delivered.
+              {t("Groceries Story is a demo store built to show a full shopping flow. Payments are simulated, so no real money moves and nothing is delivered.")}
             </Text>
           </Grid.Col>
         </Grid>
         <Group justify="space-between" mt={56} pt="lg" style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}>
           <Text fz="xs" c="#9fb5a7">
-            © {new Date().getFullYear()} Groceries Story
+            {t("© {0} Groceries Story", new Date().getFullYear())}
           </Text>
           <Text fz="xs" c="#9fb5a7">
-            Every illustration in this shop is drawn in code.
+            {t("Every illustration in this shop is drawn in code.")}
           </Text>
         </Group>
       </Container>
@@ -149,12 +165,25 @@ function useScrollTopOnNavigate() {
   }, [pathname]);
 }
 
+/** Only what happens without the customer doing it: staff moving the order along. */
+const LIVE_NOTICE: Record<string, string> = {
+  PACKING: t("Your groceries are being packed"),
+  ON_THE_WAY: t("Your order is on the way"),
+  DELIVERED: t("Your order was delivered"),
+};
+
 /** Shell for the public storefront + customer pages. */
 export function PublicLayout() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [scroll] = useWindowScroll();
   useScrollTopOnNavigate();
+  useLiveOrders(user?.role === "CUSTOMER", (push) => {
+    const message = LIVE_NOTICE[push.kind];
+    if (message) {
+      notifications.show({ color: "forest", title: t("Order #{0}", push.orderId), message });
+    }
+  });
 
   return (
     <>
@@ -165,13 +194,18 @@ export function PublicLayout() {
             <HeaderSearch />
           </Box>
           <Group gap="sm" wrap="nowrap" ml="auto">
+            <LangSwitch />
+            <ThemeToggle />
+            <Button component={Link} to="/recipes" variant="subtle" color="ink" leftSection={<IconChefHat size={18} />} visibleFrom="md">
+              {t("Recipes")}
+            </Button>
             {!isAuthenticated && (
               <>
-                <Button component={Link} to="/login" variant="subtle" color="dark">
-                  Log in
+                <Button component={Link} to="/login" variant="subtle" color="ink">
+                  {t("Log in")}
                 </Button>
                 <Button component={Link} to="/register" color="tangerine">
-                  Sign up
+                  {t("Sign up")}
                 </Button>
               </>
             )}
@@ -192,29 +226,29 @@ export function PublicLayout() {
                   leftSection={<IconLayoutDashboard size={17} />}
                   visibleFrom="sm"
                 >
-                  Dashboard
+                  {t("Dashboard")}
                 </Button>
-                <ActionIcon component={Link} to={roleHome(user.role)} variant="light" size={40} radius="xl" hiddenFrom="sm" aria-label="Dashboard">
+                <ActionIcon component={Link} to={roleHome(user.role)} variant="light" size={40} radius="xl" hiddenFrom="sm" aria-label={t("Dashboard")}>
                   <IconLayoutDashboard size={19} />
                 </ActionIcon>
                 <Button
                   variant="subtle"
-                  color="dark"
+                  color="ink"
                   visibleFrom="sm"
                   onClick={() => {
                     logout();
                     navigate("/");
                   }}
                 >
-                  Log out
+                  {t("Log out")}
                 </Button>
                 <ActionIcon
                   variant="subtle"
-                  color="dark"
+                  color="ink"
                   size={40}
                   radius="xl"
                   hiddenFrom="sm"
-                  aria-label="Log out"
+                  aria-label={t("Log out")}
                   onClick={() => {
                     logout();
                     navigate("/");

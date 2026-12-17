@@ -36,15 +36,17 @@ export function useMyOrders(page: number, size = 10) {
   });
 }
 
+export async function fetchOrders(status: OrderStatus | null, page: number, size: number) {
+  const params: Record<string, string | number> = { page, size };
+  if (status) params.status = status;
+  const { data } = await apiClient.get<PageResponse<Order>>("/orders", { params });
+  return data;
+}
+
 export function useAllOrders(status: OrderStatus | null, page: number, size = 10) {
   return useQuery({
     queryKey: ["orders", "all", status, page, size],
-    queryFn: async () => {
-      const params: Record<string, string | number> = { page, size };
-      if (status) params.status = status;
-      const { data } = await apiClient.get<PageResponse<Order>>("/orders", { params });
-      return data;
-    },
+    queryFn: () => fetchOrders(status, page, size),
   });
 }
 

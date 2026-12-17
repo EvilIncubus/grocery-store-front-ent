@@ -1,3 +1,4 @@
+import { t, plural } from "@/i18n";
 import { useState } from "react";
 import { Alert, Avatar, Box, Button, Container, Group, Pagination, Skeleton, Stack, Text } from "@mantine/core";
 import { IconChevronRight } from "@tabler/icons-react";
@@ -31,7 +32,7 @@ export function OrdersPage() {
     return (
       <Container size="md" py={48}>
         <Alert color="red" radius="lg">
-          Couldn&apos;t load your orders.
+          {t("Couldn't load your orders.")}
         </Alert>
       </Container>
     );
@@ -44,11 +45,11 @@ export function OrdersPage() {
       <Container size="md">
         <EmptyState
           art={emptyArt}
-          title="No orders yet"
-          text="When you place an order it will show up here, with its status from payment to delivery."
+          title={t("No orders yet")}
+          text={t("When you place an order it will show up here, with its status from payment to delivery.")}
           action={
             <Button component={Link} to="/" size="lg" color="tangerine">
-              Start shopping
+              {t("Start shopping")}
             </Button>
           }
         />
@@ -58,7 +59,7 @@ export function OrdersPage() {
 
   return (
     <Container size="lg" py={48}>
-      <PageHeader eyebrow="Your account" title={<>My <em>orders</em></>} subtitle={`${data?.totalElements ?? orders.length} ${(data?.totalElements ?? orders.length) === 1 ? "order" : "orders"} so far`} />
+      <PageHeader eyebrow={t("Your account")} title={<>{t("My")}{" "}<em>{t("orders")}</em></>} subtitle={t("{0} {1} so far", data?.totalElements ?? orders.length, plural((data?.totalElements ?? orders.length), "order", "orders"))} />
 
       <Stack gap="md">
         {orders.map((o, i) => (
@@ -73,29 +74,29 @@ export function OrdersPage() {
             <Group justify="space-between" wrap="nowrap">
               <Group gap="lg" wrap="nowrap">
                 <Avatar.Group spacing="md">
-                  {o.items.slice(0, 3).map((item) => (
-                    <Avatar key={item.productId} size={52} radius="lg" style={{ border: "3px solid #fff" }}>
+                  {o.items.filter((it, idx, all) => all.findIndex((x) => x.productId === it.productId) === idx).slice(0, 3).map((item) => (
+                    <Avatar key={item.productId} size={52} radius="lg" style={{ border: "3px solid var(--surface)" }}>
                       <ProductImage src={item.imageUrl} alt="" />
                     </Avatar>
                   ))}
                   {o.items.length > 3 && (
-                    <Avatar size={52} radius="lg" color="forest" style={{ border: "3px solid #fff" }}>
+                    <Avatar size={52} radius="lg" color="forest" style={{ border: "3px solid var(--surface)" }}>
                       +{o.items.length - 3}
                     </Avatar>
                   )}
                 </Avatar.Group>
                 <div>
                   <Text fw={700} fz="lg">
-                    Order #{o.id}
+                    {t("Order #{0}", o.id)}
                   </Text>
                   <Text fz="sm" c="dimmed">
-                    {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "product" : "products"}
+                    {formatDate(o.createdAt)} · {o.items.length} {plural(o.items.length, "product", "products")}
                   </Text>
                 </div>
               </Group>
               <Group gap="lg" wrap="nowrap">
                 <OrderStatusBadge status={o.status} />
-                <Text className="price" fz={22} c="forest.9" visibleFrom="sm">
+                <Text className="price" fz={22} c="var(--brand-text)" visibleFrom="sm">
                   {formatMoney(o.totalPrice)}
                 </Text>
                 <IconChevronRight size={20} color="var(--mantine-color-dimmed)" />

@@ -1,3 +1,4 @@
+import { t, tr } from "@/i18n";
 import { Button, Container, Group, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
@@ -27,10 +28,10 @@ export function CategoriesPage() {
     };
     if (crud.editing) {
       await update.mutateAsync({ id: crud.editing.id, body });
-      notifications.show({ color: "green", message: "Category updated" });
+      notifications.show({ color: "green", message: t("Category updated") });
     } else {
       await create.mutateAsync(body);
-      notifications.show({ color: "green", message: "Category created" });
+      notifications.show({ color: "green", message: t("Category created") });
     }
   };
 
@@ -40,7 +41,7 @@ export function CategoriesPage() {
   const confirmDelete = () => {
     if (!crud.confirmTarget) return;
     hardDelete.mutate(crud.confirmTarget.id, {
-      onSuccess: () => notifications.show({ color: "green", message: "Category deleted" }),
+      onSuccess: () => notifications.show({ color: "green", message: t("Category deleted") }),
     });
     crud.setConfirmTarget(null);
   };
@@ -48,9 +49,9 @@ export function CategoriesPage() {
   return (
     <Container size="lg" py="md">
       <Group justify="space-between" mb="md">
-        <Title order={2}>Categories</Title>
+        <Title order={2}>{t("Categories")}</Title>
         <Button leftSection={<IconPlus size={16} />} onClick={crud.openCreate}>
-          New category
+          {t("New category")}
         </Button>
       </Group>
 
@@ -60,25 +61,25 @@ export function CategoriesPage() {
         error={isError}
         showStatus
         columns={[
-          { header: "Name", render: (r) => <Text fw={500}>{r.name}</Text> },
-          { header: "Description", render: (r) => <Text c="dimmed" size="sm">{r.description}</Text> },
+          { header: t("Name"), render: (r) => <Text fw={500}>{tr(r.name)}</Text> },
+          { header: t("Description"), render: (r) => <Text c="dimmed" size="sm">{tr(r.description)}</Text> },
         ]}
         onEdit={crud.openEdit}
         onToggleStatus={toggleStatus}
         onDelete={isAdmin ? crud.setConfirmTarget : undefined}
-        deleteLabel="Delete (admin)"
-        emptyMessage="No categories yet."
+        deleteLabel={t("Delete (admin)")}
+        emptyMessage={t("No categories yet.")}
       />
 
       <ResourceFormModal
         opened={crud.formOpen}
         onClose={crud.closeForm}
-        title={crud.editing ? "Edit category" : "New category"}
+        title={crud.editing ? t("Edit category") : t("New category")}
         submitting={create.isPending || update.isPending}
         onSubmit={submit}
         fields={[
-          { name: "name", label: "Name", type: "text", required: true },
-          { name: "description", label: "Description", type: "textarea" },
+          { name: "name", label: t("Name"), type: "text", required: true },
+          { name: "description", label: t("Description"), type: "textarea" },
         ]}
         initialValues={{
           name: crud.editing?.name ?? "",
@@ -90,9 +91,9 @@ export function CategoriesPage() {
         opened={!!crud.confirmTarget}
         onClose={() => crud.setConfirmTarget(null)}
         onConfirm={confirmDelete}
-        title="Delete category"
-        message={`Permanently delete "${crud.confirmTarget?.name}"? This cannot be undone.`}
-        confirmLabel="Delete"
+        title={t("Delete category")}
+        message={t("Permanently delete \"{0}\"? This cannot be undone.", crud.confirmTarget?.name)}
+        confirmLabel={t("Delete")}
         loading={hardDelete.isPending}
       />
     </Container>

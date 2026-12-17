@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { IconShoppingBag } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useCart } from "@/api/cart";
@@ -13,9 +14,9 @@ export function CartButton() {
 
   return (
     <div>
-      <Link to="/cart" className={classes.pill} aria-label={`Basket, ${count} items`} data-testid="header-cart">
+      <Link to="/cart" className={classes.pill} aria-label={t("Basket, {0} items", count)} data-testid="header-cart">
         <IconShoppingBag size={19} stroke={1.8} />
-        <span className={classes.label}>Basket</span>
+        <span className={classes.label}>{t("Basket")}</span>
         <span key={count} className={`${classes.count} ${count === 0 ? classes.empty : ""}`}>
           {count}
         </span>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Badge } from "@mantine/core";
 import type { Status } from "@/types";
 
@@ -5,7 +6,7 @@ import type { Status } from "@/types";
 export function StatusBadge({ status }: { status: Status }) {
   return (
     <Badge color={status === "ACTIVE" ? "green" : "gray"} variant="light">
-      {status === "ACTIVE" ? "Active" : "Inactive"}
+      {status === "ACTIVE" ? t("Active") : t("Inactive")}
     </Badge>
   );
 }

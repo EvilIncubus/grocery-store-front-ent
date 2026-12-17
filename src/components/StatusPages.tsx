@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Button, Stack, Text, Title } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/brand/Logo";
@@ -17,16 +18,16 @@ function StatusPage({ code, title, text, art }: { code: string; title: string; t
         {text}
       </Text>
       <Button component={Link} to="/" size="lg" mt="sm">
-        Back to the shop
+        {t("Back to the shop")}
       </Button>
     </Stack>
   );
 }
 
 export function NotFound() {
-  return <StatusPage code="404" title="This shelf is empty" text="The page you are looking for has been moved, sold out or never existed." art={lost} />;
+  return <StatusPage code="404" title={t("This shelf is empty")} text={t("The page you are looking for has been moved, sold out or never existed.")} art={lost} />;
 }
 
 export function Forbidden() {
-  return <StatusPage code="403" title="Staff only beyond this point" text="You don't have access to this page." art={locked} />;
+  return <StatusPage code="403" title={t("Staff only beyond this point")} text={t("You don't have access to this page.")} art={locked} />;
 }
