@@ -194,7 +194,7 @@ export function PublicLayout() {
           <Box visibleFrom="sm" style={{ flex: 1 }}>
             <HeaderSearch />
           </Box>
-          <Group gap="sm" wrap="nowrap" ml="auto">
+          <Group gap={6} wrap="nowrap" ml="auto" style={{ minWidth: 0 }}>
             <LangSwitch />
             <ThemeToggle />
             <Button component={Link} to="/recipes" variant="subtle" color="ink" leftSection={<IconChefHat size={18} />} visibleFrom="md">
@@ -202,11 +202,15 @@ export function PublicLayout() {
             </Button>
             {!isAuthenticated && (
               <>
-                <Button component={Link} to="/login" variant="subtle" color="ink">
+                <Button component={Link} to="/login" variant="subtle" color="ink" visibleFrom="sm">
                   {t("Log in")}
                 </Button>
-                <Button component={Link} to="/register" color="tangerine">
+                <Button component={Link} to="/register" color="tangerine" visibleFrom="sm">
                   {t("Sign up")}
+                </Button>
+                {/* phones: one button; the login page links to sign-up */}
+                <Button component={Link} to="/login" color="tangerine" hiddenFrom="sm" px="md">
+                  {t("Log in")}
                 </Button>
               </>
             )}
