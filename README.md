@@ -113,3 +113,15 @@ docs/backlog/ frontend task backlog + mock-contract.md (API source of truth)
 
 `PROGRESS.md` and `DECISIONS.md` log how the app was built and the non-obvious choices made along
 the way.
+
+## Visitor log
+
+`functions/_middleware.ts` runs on Cloudflare Pages before every page request and writes one JSON line per visit
+(IP, country, city, network/ASN, path without query string, user-agent, a `likelyBot` guess). Static files are
+excluded in `public/_routes.json`, so they don't count toward the Workers free limit.
+
+Watch it live: Cloudflare dashboard > Workers & Pages > grocery-store > Deployments > open the production
+deployment > Functions > Real-time logs > Begin log stream. Cloudflare does not keep these lines; IP addresses are
+personal data, so don't store copies longer than needed.
+
+Locally: `npm run build && npx wrangler@4 pages dev dist` and watch the terminal.
