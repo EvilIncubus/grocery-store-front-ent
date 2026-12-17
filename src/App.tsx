@@ -29,6 +29,7 @@ import { PromoCodesPage } from "@/features/backoffice/PromoCodesPage";
 import { PickingBoardPage } from "@/features/backoffice/PickingBoardPage";
 import { OutboxPage } from "@/features/outbox/OutboxPage";
 import { GetAppPage } from "@/features/getapp/GetAppPage";
+import { VerifyEmailPage } from "@/features/auth/VerifyEmailPage";
 import { ReceiptPage } from "@/features/orders/ReceiptPage";
 import { FavouritesPage } from "@/features/favourites/FavouritesPage";
 import { RecipesPage } from "@/features/recipes/RecipesPage";
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="product/:id" element={<ProductDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="recipes" element={<RecipesPage />} />
         <Route path="app" element={<GetAppPage />} />
         <Route path="recipes/:slug" element={<RecipeDetailPage />} />

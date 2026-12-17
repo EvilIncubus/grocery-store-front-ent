@@ -30,6 +30,10 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       const user = await register(values);
+      if (!user) {
+        navigate(`/verify-email?email=${encodeURIComponent(values.email.trim())}`, { replace: true });
+        return;
+      }
       navigate(roleHome(user.role), { replace: true });
     } catch (e) {
       const status = (e as { response?: { status?: number } })?.response?.status;
