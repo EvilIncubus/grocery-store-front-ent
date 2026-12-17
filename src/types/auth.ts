@@ -12,13 +12,17 @@ export interface User {
 }
 
 export interface AuthResponse {
-  token: string;
+  /** null while the email still has to be confirmed with a code */
+  token: string | null;
   user: User;
+  verificationRequired?: boolean;
 }
 
 export interface LoginRequest {
   email: string;
   password: string;
+  /** language of any email the request sends */
+  language?: string;
 }
 
 export interface RegisterRequest {
@@ -27,6 +31,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   phone: string;
+  language?: string;
 }
 
 export interface CreateUserRequest extends RegisterRequest {

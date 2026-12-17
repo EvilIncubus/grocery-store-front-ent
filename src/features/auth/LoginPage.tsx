@@ -1,3 +1,4 @@
+import { needsConfirmation } from "@/api/auth";
 import { t } from "@/i18n";
 import { useState } from "react";
 import { Alert, Anchor, Button, Divider, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
@@ -53,6 +54,10 @@ export function LoginPage() {
         replace: true,
       });
     } catch (e) {
+      if (needsConfirmation(e)) {
+        navigate(`/verify-email?email=${encodeURIComponent(values.email.trim())}`, { state });
+        return;
+      }
       const status = (e as { response?: { status?: number } })?.response?.status;
       setError(status === 401 ? t("Incorrect email or password.") : t("Login failed. Please try again."));
     } finally {

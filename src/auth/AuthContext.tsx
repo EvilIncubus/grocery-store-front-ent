@@ -14,6 +14,7 @@ import {
   fetchMe,
   login as loginReq,
   register as registerReq,
+  verifyEmail,
   updateMe,
   type UpdateProfileRequest,
 } from "@/api/auth";
@@ -24,7 +25,10 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   initializing: boolean;
   login: (body: LoginRequest) => Promise<User>;
-  register: (body: RegisterRequest) => Promise<User>;
+  /** The new user, or null when a code was emailed and must be confirmed first. */
+  register: (body: RegisterRequest) => Promise<User | null>;
+  /** Confirms the emailed code and logs in. */
+  verify: (email: string, code: string) => Promise<User>;
   updateProfile: (body: UpdateProfileRequest) => Promise<User>;
   logout: () => void;
 }
@@ -67,14 +71,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (body: LoginRequest) => {
     const res = await loginReq(body);
-    authStorage.setToken(res.token);
+    authStorage.setToken(res.token!);
     setUser(res.user);
     return res.user;
   }, []);
 
   const register = useCallback(async (body: RegisterRequest) => {
     const res = await registerReq(body);
+    if (res.verificationRequired || !res.token) return null;
     authStorage.setToken(res.token);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
+  const verify = useCallback(async (email: string, code: string) => {
+    const res = await verifyEmail(email, code);
+    authStorage.setToken(res.token!);
     setUser(res.user);
     return res.user;
   }, []);
@@ -98,10 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       initializing,
       login,
       register,
+      verify,
       updateProfile,
       logout,
     }),
-    [user, initializing, login, register, updateProfile, logout],
+    [user, initializing, login, register, verify, updateProfile, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
