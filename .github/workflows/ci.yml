@@ -86,6 +86,10 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Wrangler bundles ./functions (the visitor log middleware) from the checkout.
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.enabled == 'true'
+
       - uses: actions/download-artifact@v4
         if: steps.cfg.outputs.enabled == 'true'
         with:
