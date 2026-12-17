@@ -23,6 +23,15 @@ import { StaffOrdersPage } from "@/features/backoffice/StaffOrdersPage";
 import { UsersPage } from "@/features/backoffice/UsersPage";
 import { HardDeletePage } from "@/features/backoffice/HardDeletePage";
 import { AnalyticsPage } from "@/features/backoffice/AnalyticsPage";
+import { RestockPage } from "@/features/backoffice/RestockPage";
+import { WastePage } from "@/features/backoffice/WastePage";
+import { PromoCodesPage } from "@/features/backoffice/PromoCodesPage";
+import { PickingBoardPage } from "@/features/backoffice/PickingBoardPage";
+import { OutboxPage } from "@/features/outbox/OutboxPage";
+import { ReceiptPage } from "@/features/orders/ReceiptPage";
+import { FavouritesPage } from "@/features/favourites/FavouritesPage";
+import { RecipesPage } from "@/features/recipes/RecipesPage";
+import { RecipeDetailPage } from "@/features/recipes/RecipeDetailPage";
 
 /**
  * Full route tree. Pages that aren't built yet render <Placeholder/>; each
@@ -37,6 +46,8 @@ export default function App() {
         <Route path="product/:id" element={<ProductDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="recipes" element={<RecipesPage />} />
+        <Route path="recipes/:slug" element={<RecipeDetailPage />} />
 
         {/* Customer-only */}
         <Route element={<RoleRoute allow={["CUSTOMER"]} />}>
@@ -46,6 +57,9 @@ export default function App() {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:id" element={<OrderDetailPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="favourites" element={<FavouritesPage />} />
+          <Route path="orders/:id/receipt" element={<ReceiptPage />} />
+          <Route path="emails" element={<OutboxPage />} />
         </Route>
       </Route>
 
@@ -60,6 +74,11 @@ export default function App() {
           <Route path="staff/batches" element={<BatchesPage />} />
           <Route path="staff/orders" element={<StaffOrdersPage />} />
           <Route path="staff/analytics" element={<AnalyticsPage />} />
+          <Route path="staff/restock" element={<RestockPage />} />
+          <Route path="staff/waste" element={<WastePage />} />
+          <Route path="staff/promos" element={<PromoCodesPage />} />
+          <Route path="staff/board" element={<PickingBoardPage />} />
+          <Route path="staff/outbox" element={<OutboxPage />} />
 
           {/* Admin-only */}
           <Route element={<RoleRoute allow={["ADMIN"]} />}>

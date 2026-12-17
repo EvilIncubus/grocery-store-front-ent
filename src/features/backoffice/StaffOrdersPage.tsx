@@ -1,4 +1,7 @@
+import { t, tr } from "@/i18n";
 import { useState } from "react";
+import { ExportButton } from "@/components/ExportButton";
+import { downloadCsv } from "@/lib/csv";
 import {
   ActionIcon,
   Alert,
@@ -19,20 +22,20 @@ import {
 } from "@mantine/core";
 import { IconChevronRight, IconDots } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
-import type { OrderStatus } from "@/types";
-import { useAllOrders, useCancelOrder, useOrder, useUpdateOrderStatus } from "@/api/orders";
+import type { OrderStatus, Order } from "@/types";
+import { useAllOrders, useCancelOrder, useOrder, useUpdateOrderStatus, fetchOrders } from "@/api/orders";
 import {
   canCancelOrder,
   nextStatuses,
   ORDER_STATUSES,
-  OrderStatusBadge,
+  OrderStatusBadge, statusLabel,
 } from "@/components/OrderStatusBadge";
 import { formatDate, formatMoney } from "@/lib/format";
 
 function OrderDetailDrawer({ orderId, onClose }: { orderId: number | null; onClose: () => void }) {
   const { data: order, isLoading } = useOrder(orderId ?? NaN);
   return (
-    <Drawer opened={orderId !== null} onClose={onClose} position="right" title="Order detail" size="md">
+    <Drawer opened={orderId !== null} onClose={onClose} position="right" title={t("Order detail")} size="md">
       {isLoading && (
         <Center py="xl">
           <Loader />
@@ -41,19 +44,20 @@ function OrderDetailDrawer({ orderId, onClose }: { orderId: number | null; onClo
       {order && (
         <Stack>
           <Group justify="space-between">
-            <Title order={4}>Order #{order.id}</Title>
+            <Title order={4}>{t("Order #{0}", order.id)}</Title>
             <OrderStatusBadge status={order.status} />
           </Group>
           <Text size="sm" c="dimmed">
-            Placed {formatDate(order.createdAt)} · Address #{order.addressId}
+            {t("Placed {0} · Address #{1}", formatDate(order.createdAt), order.addressId)}
           </Text>
           <Divider />
           <Table>
             <Table.Tbody>
-              {order.items.map((it) => (
-                <Table.Tr key={it.productId}>
+              {order.items.map((it, i) => (
+                <Table.Tr key={`${it.productId}-${i}`}>
                   <Table.Td>
-                    {it.productName} × {it.quantity}
+                    {tr(it.productName)} × {it.quantity}
+                    {it.regularPrice != null && t(" (rescue deal)")}
                   </Table.Td>
                   <Table.Td ta="right">{formatMoney(it.lineTotal)}</Table.Td>
                 </Table.Tr>
@@ -62,7 +66,7 @@ function OrderDetailDrawer({ orderId, onClose }: { orderId: number | null; onClo
           </Table>
           <Divider />
           <Group justify="space-between">
-            <Text fw={700}>Total</Text>
+            <Text fw={700}>{t("Total")}</Text>
             <Text fw={700}>{formatMoney(order.totalPrice)}</Text>
           </Group>
         </Stack>
@@ -83,40 +87,75 @@ export function StaffOrdersPage() {
     updateStatus.mutate(
       { id, status: next },
       {
-        onSuccess: () => notifications.show({ color: "green", message: `Order #${id} → ${next}` }),
-        onError: () => notifications.show({ color: "red", message: "Couldn't update status" }),
+        onSuccess: () => notifications.show({ color: "green", message: t("Order #{0} → {1}", id, statusLabel(next)) }),
+        onError: () => notifications.show({ color: "red", message: t("Couldn't update status") }),
       },
     );
 
   const cancel = (id: number) =>
     cancelOrder.mutate(id, {
-      onSuccess: () => notifications.show({ color: "green", message: `Order #${id} cancelled` }),
+      onSuccess: () => notifications.show({ color: "green", message: t("Order #{0} cancelled", id) }),
       onError: (e) => {
         const s = (e as { response?: { status?: number } })?.response?.status;
         notifications.show({
           color: "red",
-          message: s === 409 ? "This order can't be cancelled." : "Couldn't cancel order",
+          message: s === 409 ? t("This order can't be cancelled.") : t("Couldn't cancel order"),
         });
       },
     });
 
   const rows = data?.content ?? [];
+  const [exporting, setExporting] = useState(false);
+
+  // every order matching the filter, not just the page on screen
+  const exportOrders = async () => {
+    setExporting(true);
+    try {
+      const all: Order[] = [];
+      for (let p = 0, pages = 1; p < pages && p < 50; p++) {
+        const res = await fetchOrders(status, p, 100);
+        all.push(...res.content);
+        pages = res.totalPages;
+      }
+      downloadCsv(
+        "orders",
+        [t("Order"), t("Placed"), t("Customer"), t("Status"), t("Items"), t("Discount"), t("Delivery fee"), t("Total")],
+        all.map((o) => [
+          o.id,
+          o.createdAt.slice(0, 10),
+          o.customerName,
+          o.status,
+          o.items.reduce((n, i) => n + i.quantity, 0),
+          o.discount,
+          o.deliveryFee,
+          o.totalPrice,
+        ]),
+      );
+    } catch {
+      notifications.show({ color: "red", message: t("Couldn't export the orders") });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <Container size="xl" py="md">
       <Group justify="space-between" mb="md">
-        <Title order={2}>Orders</Title>
+        <Title order={2}>{t("Orders")}</Title>
+        <Group gap="sm">
+        <ExportButton loading={exporting} onClick={exportOrders} />
         <Select
-          placeholder="All statuses"
+          placeholder={t("All statuses")}
           clearable
           w={220}
-          data={ORDER_STATUSES.map((s) => ({ value: s, label: s.replace("_", " ") }))}
+          data={ORDER_STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))}
           value={status}
           onChange={(v) => {
             setStatus((v as OrderStatus) ?? null);
             setPage(0);
           }}
         />
+        </Group>
       </Group>
 
       <Card withBorder padding="lg">
@@ -125,16 +164,16 @@ export function StaffOrdersPage() {
             <Loader />
           </Center>
         )}
-        {isError && <Alert color="red">Couldn't load orders.</Alert>}
+        {isError && <Alert color="red">{t("Couldn't load orders.")}</Alert>}
 
         {!isLoading && !isError && (
           <Table verticalSpacing="sm" highlightOnHover>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Order</Table.Th>
-                <Table.Th>Date</Table.Th>
-                <Table.Th>Status</Table.Th>
-                <Table.Th ta="right">Total</Table.Th>
+                <Table.Th>{t("Order")}</Table.Th>
+                <Table.Th>{t("Date")}</Table.Th>
+                <Table.Th>{t("Status")}</Table.Th>
+                <Table.Th ta="right">{t("Total")}</Table.Th>
                 <Table.Th style={{ width: 60 }} />
               </Table.Tr>
             </Table.Thead>
@@ -143,7 +182,7 @@ export function StaffOrdersPage() {
                 <Table.Tr>
                   <Table.Td colSpan={5}>
                     <Text c="dimmed" ta="center" py="md" size="sm">
-                      No orders{status ? ` in ${status}` : ""}.
+                      {t("No orders")}{status ? t(" in {0}", status) : ""}.
                     </Text>
                   </Table.Td>
                 </Table.Tr>
@@ -163,7 +202,7 @@ export function StaffOrdersPage() {
                       <Group gap={4} justify="flex-end" wrap="nowrap">
                         <ActionIcon
                           variant="subtle"
-                          aria-label="View order"
+                          aria-label={t("View order")}
                           onClick={() => setDetailId(o.id)}
                         >
                           <IconChevronRight size={18} />
@@ -172,22 +211,22 @@ export function StaffOrdersPage() {
                           <Menu.Target>
                             <ActionIcon
                               variant="subtle"
-                              aria-label="Order actions"
+                              aria-label={t("Order actions")}
                               disabled={transitions.length === 0 && !cancelable}
                             >
                               <IconDots size={18} />
                             </ActionIcon>
                           </Menu.Target>
                           <Menu.Dropdown>
-                            {transitions.map((t) => (
-                              <Menu.Item key={t} onClick={() => advance(o.id, t)}>
-                                Advance to {t.replace("_", " ")}
+                            {transitions.map((next) => (
+                              <Menu.Item key={next} onClick={() => advance(o.id, next)}>
+                                {t("Advance to {0}", statusLabel(next))}
                               </Menu.Item>
                             ))}
                             {transitions.length > 0 && cancelable && <Menu.Divider />}
                             {cancelable && (
                               <Menu.Item color="red" onClick={() => cancel(o.id)}>
-                                Cancel order
+                                {t("Cancel order")}
                               </Menu.Item>
                             )}
                           </Menu.Dropdown>

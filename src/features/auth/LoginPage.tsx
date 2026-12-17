@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { Alert, Anchor, Button, Divider, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { AuthShell } from "@/components/layout/AuthShell";
@@ -27,7 +28,7 @@ export function LoginPage() {
     initialValues: { email: "", password: "" },
     validate: {
       email: (v) => (/^\S+@\S+\.\S+$/.test(v) ? null : "Enter a valid email"),
-      password: (v) => (v.length > 0 ? null : "Password is required"),
+      password: (v) => (v.length > 0 ? null : t("Password is required")),
     },
   });
 
@@ -53,7 +54,7 @@ export function LoginPage() {
       });
     } catch (e) {
       const status = (e as { response?: { status?: number } })?.response?.status;
-      setError(status === 401 ? "Incorrect email or password." : "Login failed. Please try again.");
+      setError(status === 401 ? t("Incorrect email or password.") : t("Login failed. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -61,14 +62,14 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Welcome back"
-      title={<>Log in to <em>your basket</em></>}
-      subtitle="Pick up right where you left off."
+      eyebrow={t("Welcome back")}
+      title={<>{t("Log in to")}{" "}<em>{t("your basket")}</em></>}
+      subtitle={t("Pick up right where you left off.")}
       footer={
         <>
-          New here?{" "}
+          {t("New here?")}
           <Anchor component={Link} to="/register" fw={700}>
-            Create an account
+            {t("Create an account")}
           </Anchor>
         </>
       }
@@ -81,7 +82,7 @@ export function LoginPage() {
             </Alert>
           )}
           <TextInput
-            label="Email"
+            label={t("Email")}
             placeholder="you@example.com"
             size="md"
             data-testid="login-email"
@@ -89,15 +90,15 @@ export function LoginPage() {
             {...form.getInputProps("email")}
           />
           <PasswordInput
-            label="Password"
-            placeholder="Your password"
+            label={t("Password")}
+            placeholder={t("Your password")}
             size="md"
             data-testid="login-password"
             withAsterisk
             {...form.getInputProps("password")}
           />
           <Button type="submit" size="lg" fullWidth mt="sm" loading={submitting} data-testid="login-submit">
-            Log in
+            {t("Log in")}
           </Button>
         </Stack>
       </form>
@@ -105,11 +106,11 @@ export function LoginPage() {
       {/* Local development only: hosted builds use different passwords and must not advertise accounts. */}
       {import.meta.env.DEV && (
         <>
-          <Divider my="lg" label="Demo accounts" labelPosition="center" />
+          <Divider my="lg" label={t("Demo accounts")} labelPosition="center" />
           <Text size="xs" c="dimmed" ta="center">
-            customer@demo.io · staff@demo.io · admin@demo.io
+            {t("customer@demo.io · staff@demo.io · admin@demo.io")}
             <br />
-            password: password123
+            {t("password: password123")}
           </Text>
         </>
       )}

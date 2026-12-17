@@ -13,6 +13,9 @@ import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./styles/global.css";
+import "dayjs/locale/ru";
+import { DatesProvider } from "@mantine/dates";
+import { lang } from "@/i18n";
 
 import { cssVariablesResolver, theme } from "./theme";
 import { queryClient } from "./api/queryClient";
@@ -29,6 +32,7 @@ enableMocking().then(() => {
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
       <MantineProvider theme={theme} defaultColorScheme="light" cssVariablesResolver={cssVariablesResolver}>
+        <DatesProvider settings={{ locale: lang }}>
         <Notifications position="top-right" />
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
@@ -37,6 +41,7 @@ enableMocking().then(() => {
             </AuthProvider>
           </BrowserRouter>
         </QueryClientProvider>
+        </DatesProvider>
       </MantineProvider>
     </React.StrictMode>,
   );

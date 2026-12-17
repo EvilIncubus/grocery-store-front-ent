@@ -1,3 +1,4 @@
+import { t, locale, plural, tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -35,6 +36,8 @@ import type { Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useStats } from "@/api/stats";
+import { ExportButton } from "@/components/ExportButton";
+import { downloadCsv } from "@/lib/csv";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Thumb } from "@/components/layout/Thumb";
 import { formatMoney } from "@/lib/format";
@@ -46,7 +49,7 @@ const SPEND = "tangerine.6";
 
 const monthName = (ym: string, style: "long" | "short" = "long") => {
   const [y, m] = ym.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: style, timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString(locale, { month: style, timeZone: "UTC" });
 };
 const monthLabel = (ym: string) => `${monthName(ym)} ${ym.slice(0, 4)}`;
 
@@ -59,7 +62,7 @@ function lastMonths(count: number): { value: string; label: string }[] {
   return Array.from({ length: count }, (_, i) => {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-    return { value, label: i === 0 ? `${monthLabel(value)} (so far)` : monthLabel(value) };
+    return { value, label: i === 0 ? t("{0} (so far)", monthLabel(value)) : monthLabel(value) };
   });
 }
 
@@ -89,7 +92,7 @@ function Delta({ kpi, goodWhenUp, format }: { kpi: Kpi; goodWhenUp: boolean | nu
   if (kpi.change === null) {
     return (
       <Text size="sm" c="dimmed">
-        nothing to compare yet
+        {t("nothing to compare yet")}
       </Text>
     );
   }
@@ -111,7 +114,7 @@ function Delta({ kpi, goodWhenUp, format }: { kpi: Kpi; goodWhenUp: boolean | nu
         {kpi.change.toFixed(1)}%
       </Badge>
       <Text size="sm" c="dimmed" lineClamp={1}>
-        vs {format(kpi.previous)}
+        {t("vs {0}", format(kpi.previous))}
       </Text>
     </Group>
   );
@@ -164,7 +167,7 @@ function MeterList({ items, color, unit }: { items: Slice[]; color: string; unit
   if (items.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        No data for this month yet.
+        {t("No data for this month yet.")}
       </Text>
     );
   }
@@ -174,15 +177,15 @@ function MeterList({ items, color, unit }: { items: Slice[]; color: string; unit
         <div key={s.name}>
           <Group justify="space-between" gap="xs" mb={4} wrap="nowrap">
             <Text size="sm" fw={600} lineClamp={1}>
-              {s.name}
+              {tr(s.name)}
             </Text>
             <Text size="sm" fw={650} className="price" style={{ flex: "none" }}>
               {formatMoney(s.value)}
             </Text>
           </Group>
-          <Progress value={(s.value / max) * 100} color={color} size={8} radius="xl" aria-label={s.name} />
+          <Progress value={(s.value / max) * 100} color={color} size={8} radius="xl" aria-label={tr(s.name)} />
           <Text size="xs" c="dimmed" mt={3}>
-            {unit(s)} · {total ? Math.round((s.value / total) * 100) : 0}% of the total
+            {unit(s)} · {total ? Math.round((s.value / total) * 100) : 0}{t("% of the total")}
           </Text>
         </div>
       ))}
@@ -192,12 +195,12 @@ function MeterList({ items, color, unit }: { items: Slice[]; color: string; unit
 
 const STATUS_LABEL: Record<string, string> = {
   NEW: "New",
-  PENDING_PAYMENT: "Awaiting payment",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Packing",
-  SHIPPED: "On the way",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
+  PENDING_PAYMENT: t("Awaiting payment"),
+  CONFIRMED: t("Confirmed"),
+  PROCESSING: t("Packing"),
+  SHIPPED: t("On the way"),
+  DELIVERED: t("Delivered"),
+  CANCELLED: t("Cancelled"),
 };
 
 function Overview({ data }: { data: StatsOverview }) {
@@ -209,21 +212,20 @@ function Overview({ data }: { data: StatsOverview }) {
     : monthLabel(data.previousMonth);
   const months = data.months.map((m, i) => ({
     ...m,
-    label: monthName(m.month, "short") + (data.monthToDate && i === data.months.length - 1 ? " (so far)" : ""),
+    label: monthName(m.month, "short") + (data.monthToDate && i === data.months.length - 1 ? t(" (so far)") : ""),
   }));
   const count = (n: number) => String(Math.round(n));
 
   return (
     <Stack gap="lg">
       <Text size="sm" c="dimmed" mt={-20}>
-        {data.monthToDate ? `${cur} so far` : monthLabel(data.month)}, compared with {comparedWith}. Revenue counts paid
-        orders; spending is the cost of stock received.
+        {data.monthToDate ? t("{0} so far", cur) : monthLabel(data.month)}{t(", compared with {0}. Revenue counts paid orders; spending is the cost of stock received.", comparedWith)}
       </Text>
 
       <SimpleGrid cols={{ base: 1, xs: 2, lg: 3 }} spacing="lg">
-        <KpiTile label="Revenue" icon={IconCash} kpi={data.revenue} format={formatMoney} goodWhenUp />
+        <KpiTile label={t("Revenue")} icon={IconCash} kpi={data.revenue} format={formatMoney} goodWhenUp />
         <KpiTile
-          label="Spent on stock"
+          label={t("Spent on stock")}
           icon={IconTruckDelivery}
           kpi={data.spend}
           format={formatMoney}
@@ -231,29 +233,29 @@ function Overview({ data }: { data: StatsOverview }) {
           tone="tangerine"
         />
         <KpiTile
-          label="Profit"
+          label={t("Profit")}
           icon={IconPigMoney}
           kpi={data.profit}
           format={formatMoney}
           goodWhenUp
           note={
             data.margin !== null ? (
-              <Tooltip label="Profit as a share of revenue">
+              <Tooltip label={t("Profit as a share of revenue")}>
                 <Badge variant="outline" color="forest" size="sm">
-                  {data.margin.toFixed(1)}% margin
+                  {t("{0}% margin", data.margin.toFixed(1))}
                 </Badge>
               </Tooltip>
             ) : null
           }
         />
-        <KpiTile label="Paid orders" icon={IconReceipt} kpi={data.orders} format={count} goodWhenUp />
-        <KpiTile label="Average basket" icon={IconBasket} kpi={data.averageOrder} format={formatMoney} goodWhenUp />
-        <KpiTile label="New customers" icon={IconUserPlus} kpi={data.newCustomers} format={count} goodWhenUp />
+        <KpiTile label={t("Paid orders")} icon={IconReceipt} kpi={data.orders} format={count} goodWhenUp />
+        <KpiTile label={t("Average basket")} icon={IconBasket} kpi={data.averageOrder} format={formatMoney} goodWhenUp />
+        <KpiTile label={t("New customers")} icon={IconUserPlus} kpi={data.newCustomers} format={count} goodWhenUp />
       </SimpleGrid>
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, lg: 8 }}>
-          <Card title="Revenue pace" hint={`Running total by day of the month: ${cur} against ${prev}`}>
+          <Card title={t("Revenue pace")} hint={t("Running total by day of the month: {0} against {1}", cur, prev)}>
             <LineChart
               h={290}
               data={data.days}
@@ -277,10 +279,10 @@ function Overview({ data }: { data: StatsOverview }) {
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Card title="Best sellers" hint={`By revenue in ${cur}`}>
+          <Card title={t("Best sellers")} hint={t("By revenue in {0}", cur)}>
             {data.topProducts.length === 0 ? (
               <Text size="sm" c="dimmed">
-                No sales yet this month.
+                {t("No sales yet this month.")}
               </Text>
             ) : (
               <Stack gap={10}>
@@ -290,10 +292,10 @@ function Overview({ data }: { data: StatsOverview }) {
                     <Thumb src={p.imageUrl} alt="" size={40} />
                     <Box style={{ flex: 1, minWidth: 0 }}>
                       <Text size="sm" fw={650} lineClamp={1} component={Link} to={`/product/${p.productId}`} className={classes.link}>
-                        {p.name}
+                        {tr(p.name)}
                       </Text>
                       <Text size="xs" c="dimmed">
-                        {p.quantity} sold
+                        {t("{0} sold", p.quantity)}
                       </Text>
                     </Box>
                     <Text size="sm" className="price">
@@ -308,16 +310,16 @@ function Overview({ data }: { data: StatsOverview }) {
 
         <Grid.Col span={12}>
           <Card
-            title="Last six months"
-            hint="What came in against what stock cost. Hover a month for its profit."
+            title={t("Last six months")}
+            hint={t("What came in against what stock cost. Hover a month for its profit.")}
             action={
               <SegmentedControl
                 size="xs"
                 value={trendView}
                 onChange={setTrendView}
                 data={[
-                  { value: "chart", label: "Chart" },
-                  { value: "table", label: "Table" },
+                  { value: "chart", label: t("Chart") },
+                  { value: "table", label: t("Table") },
                 ]}
               />
             }
@@ -328,8 +330,8 @@ function Overview({ data }: { data: StatsOverview }) {
                 data={months}
                 dataKey="label"
                 series={[
-                  { name: "revenue", label: "Revenue", color: REVENUE },
-                  { name: "spend", label: "Spent on stock", color: SPEND },
+                  { name: "revenue", label: t("Revenue"), color: REVENUE },
+                  { name: "spend", label: t("Spent on stock"), color: SPEND },
                 ]}
                 withLegend
                 legendProps={{ verticalAlign: "top", height: 36 }}
@@ -347,12 +349,12 @@ function Overview({ data }: { data: StatsOverview }) {
                       <Box className={classes.tooltip}>
                         <Text fw={700} size="sm" mb={4}>
                           {monthLabel(row.month)}
-                          {String(label).includes("so far") ? " (so far)" : ""}
+                          {String(label).includes(t("so far")) ? t(" (so far)") : ""}
                         </Text>
-                        <TooltipRow color="var(--mantine-color-forest-6)" label="Revenue" value={formatMoney(row.revenue)} />
-                        <TooltipRow color="var(--mantine-color-tangerine-6)" label="Spent on stock" value={formatMoney(row.spend)} />
-                        <TooltipRow label="Profit" value={formatMoney(row.profit)} strong />
-                        <TooltipRow label="Paid orders" value={String(row.orders)} />
+                        <TooltipRow color="var(--mantine-color-forest-6)" label={t("Revenue")} value={formatMoney(row.revenue)} />
+                        <TooltipRow color="var(--mantine-color-tangerine-6)" label={t("Spent on stock")} value={formatMoney(row.spend)} />
+                        <TooltipRow label={t("Profit")} value={formatMoney(row.profit)} strong />
+                        <TooltipRow label={t("Paid orders")} value={String(row.orders)} />
                       </Box>
                     );
                   },
@@ -363,11 +365,11 @@ function Overview({ data }: { data: StatsOverview }) {
                 <Table striped>
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>Month</Table.Th>
-                      <Table.Th ta="right">Revenue</Table.Th>
-                      <Table.Th ta="right">Spent on stock</Table.Th>
-                      <Table.Th ta="right">Profit</Table.Th>
-                      <Table.Th ta="right">Paid orders</Table.Th>
+                      <Table.Th>{t("Month")}</Table.Th>
+                      <Table.Th ta="right">{t("Revenue")}</Table.Th>
+                      <Table.Th ta="right">{t("Spent on stock")}</Table.Th>
+                      <Table.Th ta="right">{t("Profit")}</Table.Th>
+                      <Table.Th ta="right">{t("Paid orders")}</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -390,22 +392,22 @@ function Overview({ data }: { data: StatsOverview }) {
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 6, lg: 4 }}>
-          <Card title="Sales by aisle" hint="Where the revenue comes from">
-            <MeterList items={data.categories} color={REVENUE} unit={(s) => `${s.count} items`} />
+          <Card title={t("Sales by aisle")} hint={t("Where the revenue comes from")}>
+            <MeterList items={data.categories} color={REVENUE} unit={(s) => t("{0} items", s.count)} />
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 6, lg: 4 }}>
-          <Card title="Spending by supplier" hint="Cost of stock received">
-            <MeterList items={data.suppliers} color={SPEND} unit={(s) => `${s.count} ${s.count === 1 ? "delivery" : "deliveries"}`} />
+          <Card title={t("Spending by supplier")} hint={t("Cost of stock received")}>
+            <MeterList items={data.suppliers} color={SPEND} unit={(s) => `${s.count} ${plural(s.count, "delivery", "deliveries")}`} />
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Card title="Busiest days" hint="Average takings per weekday">
+          <Card title={t("Busiest days")} hint={t("Average takings per weekday")}>
             <BarChart
               h={200}
-              data={data.weekdays}
+              data={data.weekdays.map((d) => ({ ...d, name: tr(d.name) }))}
               dataKey="name"
-              series={[{ name: "value", label: "Average takings", color: REVENUE }]}
+              series={[{ name: "value", label: t("Average takings"), color: REVENUE }]}
               gridAxis="y"
               tickLine="none"
               valueFormatter={(v) => formatMoney(v)}
@@ -417,10 +419,10 @@ function Overview({ data }: { data: StatsOverview }) {
               {data.paymentMethods.map((m) => (
                 <div key={m.name}>
                   <Text size="xs" c="dimmed" fw={600}>
-                    Paid by {m.name.toLowerCase()}
+                    {t("Paid by {0}", tr(m.name).toLowerCase())}
                   </Text>
                   <Text fw={650}>
-                    {m.count} <Text span size="sm" c="dimmed">orders</Text>
+                    {m.count} <Text span size="sm" c="dimmed">{t("orders")}</Text>
                   </Text>
                 </div>
               ))}
@@ -429,7 +431,7 @@ function Overview({ data }: { data: StatsOverview }) {
         </Grid.Col>
 
         <Grid.Col span={12}>
-          <Card title="Orders by status" hint={`Everything placed in ${cur}, paid or not`}>
+          <Card title={t("Orders by status")} hint={t("Everything placed in {0}, paid or not", cur)}>
             <Group gap="sm">
               {data.statuses.map((s) => (
                 <Box key={s.name} className={classes.status}>
@@ -446,7 +448,7 @@ function Overview({ data }: { data: StatsOverview }) {
               ))}
               {data.statuses.length === 0 && (
                 <Text size="sm" c="dimmed">
-                  No orders yet.
+                  {t("No orders yet.")}
                 </Text>
               )}
             </Group>
@@ -482,19 +484,35 @@ export function AnalyticsPage() {
   return (
     <Container size="xl" px={0}>
       <PageHeader
-        eyebrow="Analytics"
+        eyebrow={t("Analytics")}
         title={
           <>
-            How the shop is <em>doing</em>
+            {t("How the shop is")}{" "}<em>{t("doing")}</em>
           </>
         }
         actions={
           <Group gap="sm">
+            <ExportButton
+              disabled={!data}
+              onClick={() => {
+                if (!data) return;
+                downloadCsv(
+                  `analytics-${data.month}`,
+                  [t("Section"), t("Name"), t("Revenue"), t("Spend"), t("Profit"), t("Count")],
+                  [
+                    ...data.months.map((m) => ["Month", m.month, m.revenue, m.spend, m.profit, m.orders]),
+                    ...data.topProducts.map((p) => ["Best seller", p.name, p.revenue, null, null, p.quantity]),
+                    ...data.categories.map((c) => [t("Aisle"), tr(c.name), c.value, null, null, c.count]),
+                    ...data.suppliers.map((c) => [t("Supplier"), tr(c.name), null, c.value, null, c.count]),
+                  ],
+                );
+              }}
+            />
             <ThemeIcon variant="light" color="forest" radius="xl" size={36} opacity={isFetching ? 1 : 0}>
               <IconChartLine size={18} />
             </ThemeIcon>
             <Select
-              aria-label="Month"
+              aria-label={t("Month")}
               data={options}
               value={month}
               onChange={(v) => v && setMonth(v)}
@@ -507,8 +525,8 @@ export function AnalyticsPage() {
         }
       />
       {isError ? (
-        <Alert color="red" title="Could not load the numbers">
-          The analytics service did not answer. Try again in a moment.
+        <Alert color="red" title={t("Could not load the numbers")}>
+          {t("The analytics service did not answer. Try again in a moment.")}
         </Alert>
       ) : isLoading || !data ? (
         <Stack gap="lg">

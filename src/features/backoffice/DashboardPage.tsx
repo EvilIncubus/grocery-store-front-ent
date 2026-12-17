@@ -1,3 +1,4 @@
+import { t, tr } from "@/i18n";
 import { Anchor, Box, Button, Container, Grid, Group, Skeleton, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { IconAlertTriangle, IconArrowRight, IconBox, IconChartBar, IconCategory, IconClipboardList, IconTruck } from "@tabler/icons-react";
 import type { ReactNode } from "react";
@@ -40,10 +41,10 @@ function SalesTeaser() {
           </ThemeIcon>
           <div>
             <Title order={3} fz={20}>
-              Sales this month
+              {t("Sales this month")}
             </Title>
             <Text size="sm" c="dimmed">
-              Compared with the same days last month
+              {t("Compared with the same days last month")}
             </Text>
           </div>
         </Group>
@@ -51,13 +52,13 @@ function SalesTeaser() {
           <Skeleton h={48} w={420} radius="md" />
         ) : (
           <Group gap={36}>
-            {figure("Revenue", data.revenue.current, data.revenue.change)}
-            {figure("Spent on stock", data.spend.current, null)}
-            {figure("Profit", data.profit.current, data.profit.change)}
+            {figure(t("Revenue"), data.revenue.current, data.revenue.change)}
+            {figure(t("Spent on stock"), data.spend.current, null)}
+            {figure(t("Profit"), data.profit.current, data.profit.change)}
           </Group>
         )}
         <Button component={Link} to="/staff/analytics" variant="light" rightSection={<IconArrowRight size={16} />}>
-          Open analytics
+          {t("Open analytics")}
         </Button>
       </Group>
     </Box>
@@ -111,7 +112,7 @@ export function DashboardPage() {
     .sort((a, b) => a.availableQuantity - b.availableQuantity)
     .slice(0, 6);
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const greeting = hour < 12 ? t("Good morning") : hour < 18 ? t("Good afternoon") : t("Good evening");
 
   return (
     <Container size="xl" py="md">
@@ -126,28 +127,28 @@ export function DashboardPage() {
         }}
       >
         <span className="eyebrow" style={{ color: "var(--mantine-color-tangerine-3)" }}>
-          {user?.role === "ADMIN" ? "Admin" : "Staff"} dashboard
+          {user?.role === "ADMIN" ? t("Admin") : t("Staff")}{" "}{t("dashboard")}
         </span>
         <Title order={1} c="#fff" fz={{ base: 34, md: 46 }} mt={8}>
-          {greeting}, <em>{user?.firstName || "team"}</em>
+          {greeting}, <em>{user?.firstName || t("team")}</em>
         </Title>
         <Text c="#cfe0d5" mt={8}>
-          Here is how the shop looks right now.
+          {t("Here is how the shop looks right now.")}
         </Text>
       </Box>
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, xs: 6, md: 3 }}>
-          <StatCard label="Products" color="forest" value={products.data?.totalElements} loading={products.isLoading} icon={<IconBox />} />
+          <StatCard label={t("Products")} color="forest" value={products.data?.totalElements} loading={products.isLoading} icon={<IconBox />} />
         </Grid.Col>
         <Grid.Col span={{ base: 12, xs: 6, md: 3 }}>
-          <StatCard label="Categories" color="tangerine" value={categories.data?.length} loading={categories.isLoading} icon={<IconCategory />} />
+          <StatCard label={t("Categories")} color="tangerine" value={categories.data?.length} loading={categories.isLoading} icon={<IconCategory />} />
         </Grid.Col>
         <Grid.Col span={{ base: 12, xs: 6, md: 3 }}>
-          <StatCard label="Vendors" color="cyan" value={vendors.data?.length} loading={vendors.isLoading} icon={<IconTruck />} />
+          <StatCard label={t("Vendors")} color="cyan" value={vendors.data?.length} loading={vendors.isLoading} icon={<IconTruck />} />
         </Grid.Col>
         <Grid.Col span={{ base: 12, xs: 6, md: 3 }}>
-          <StatCard label="Orders" color="berry" value={orders.data?.totalElements} loading={orders.isLoading} icon={<IconClipboardList />} />
+          <StatCard label={t("Orders")} color="berry" value={orders.data?.totalElements} loading={orders.isLoading} icon={<IconClipboardList />} />
         </Grid.Col>
 
         <Grid.Col span={12}>
@@ -158,21 +159,21 @@ export function DashboardPage() {
           <Box className="surface" p="xl" h="100%">
             <Group justify="space-between" mb="md">
               <Text fw={700} fz="lg">
-                Latest orders
+                {t("Latest orders")}
               </Text>
               <Anchor component={Link} to="/staff/orders" fz="sm" fw={600}>
-                All orders
+                {t("All orders")}
               </Anchor>
             </Group>
             {orders.isLoading && <Skeleton h={200} radius="lg" />}
-            {orders.data && orders.data.content.length === 0 && <Text c="dimmed">No orders yet.</Text>}
+            {orders.data && orders.data.content.length === 0 && <Text c="dimmed">{t("No orders yet.")}</Text>}
             <Stack gap={0}>
               {orders.data?.content.map((o) => (
                 <Group key={o.id} justify="space-between" py="sm" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
                   <div>
-                    <Text fw={650}>Order #{o.id}</Text>
+                    <Text fw={650}>{t("Order #{0}", o.id)}</Text>
                     <Text fz="xs" c="dimmed">
-                      {formatDate(o.createdAt)} · {o.items.length} products
+                      {t("{0} · {1} products", formatDate(o.createdAt), o.items.length)}
                     </Text>
                   </div>
                   <Group gap="md">
@@ -193,24 +194,24 @@ export function DashboardPage() {
               <Group gap="xs">
                 <IconAlertTriangle size={18} color="var(--mantine-color-berry-6)" />
                 <Text fw={700} fz="lg">
-                  Running low
+                  {t("Running low")}
                 </Text>
               </Group>
               <Anchor component={Link} to="/staff/batches" fz="sm" fw={600}>
-                Restock
+                {t("Restock")}
               </Anchor>
             </Group>
             {products.isLoading && <Skeleton h={200} radius="lg" />}
-            {products.data && lowStock.length === 0 && <Text c="dimmed">Every shelf is well stocked.</Text>}
+            {products.data && lowStock.length === 0 && <Text c="dimmed">{t("Every shelf is well stocked.")}</Text>}
             <Stack gap="sm">
               {lowStock.map((p) => (
                 <Group key={p.id} wrap="nowrap" gap="sm">
                   <Thumb src={p.imageUrl} alt="" size={44} />
                   <Text fw={600} fz="sm" style={{ flex: 1 }} truncate>
-                    {p.name}
+                    {tr(p.name)}
                   </Text>
                   <Text fz="sm" fw={700} c={p.availableQuantity === 0 ? "red.7" : "berry.7"}>
-                    {p.availableQuantity === 0 ? "Sold out" : `${p.availableQuantity} left`}
+                    {p.availableQuantity === 0 ? t("Sold out") : t("{0} left", p.availableQuantity)}
                   </Text>
                 </Group>
               ))}

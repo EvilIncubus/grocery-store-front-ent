@@ -98,3 +98,12 @@ export function useProductTypes() {
     },
   });
 }
+
+/** Products selling cheaper because some units are close to their use-by date. */
+export function useDeals() {
+  return useQuery({
+    queryKey: ["deals"],
+    queryFn: async () => (await apiClient.get<Product[]>("/product/deals")).data,
+    staleTime: 60_000,
+  });
+}

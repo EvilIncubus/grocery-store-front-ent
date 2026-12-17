@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Badge } from "@mantine/core";
 import type { OrderStatus } from "@/types";
 
@@ -12,13 +13,13 @@ const COLORS: Record<OrderStatus, string> = {
 };
 
 const LABELS: Record<OrderStatus, string> = {
-  NEW: "New",
-  PENDING_PAYMENT: "Pending payment",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Processing",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
+  NEW: t("New"),
+  PENDING_PAYMENT: t("Pending payment"),
+  CONFIRMED: t("Confirmed"),
+  PROCESSING: t("Processing"),
+  SHIPPED: t("Shipped"),
+  DELIVERED: t("Delivered"),
+  CANCELLED: t("Cancelled"),
 };
 
 /** An order's status is non-cancelable once shipped, delivered, or already cancelled. */
@@ -50,6 +51,8 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "DELIVERED",
   "CANCELLED",
 ];
+
+export const statusLabel = (status: OrderStatus) => LABELS[status];
 
 export function OrderStatusBadge({ status, size = "md" }: { status: OrderStatus; size?: "sm" | "md" | "lg" | "xl" }) {
   return (

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect } from "react";
 import {
   Button,
@@ -56,7 +57,7 @@ export function ResourceFormModal({
         .map((f) => [
           f.name,
           (v: unknown) =>
-            v === "" || v === null || v === undefined ? "Required" : null,
+            v === "" || v === null || v === undefined ? t("Required") : null,
         ]),
     ),
   });
@@ -119,10 +120,10 @@ export function ResourceFormModal({
           })}
           <Group justify="flex-end" mt="sm">
             <Button variant="subtle" onClick={onClose} type="button">
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" loading={submitting}>
-              Save
+              {t("Save")}
             </Button>
           </Group>
         </Stack>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { Badge, Button, Container, Group, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
@@ -25,9 +26,9 @@ import { useCrud } from "./useCrud";
 type UserRow = User & { status: Status };
 
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: "CUSTOMER", label: "Customer" },
-  { value: "STAFF", label: "Staff" },
-  { value: "ADMIN", label: "Admin" },
+  { value: "CUSTOMER", label: t("Customer") },
+  { value: "STAFF", label: t("Staff") },
+  { value: "ADMIN", label: t("Admin") },
 ];
 
 const ROLE_COLORS: Record<Role, string> = {
@@ -60,7 +61,7 @@ export function UsersPage() {
         role: values.role as Role,
       };
       await update.mutateAsync({ id: crud.editing.id, body });
-      notifications.show({ color: "green", message: "User updated" });
+      notifications.show({ color: "green", message: t("User updated") });
     } else {
       const body: CreateUserRequest = {
         firstName: String(values.firstName ?? ""),
@@ -72,12 +73,12 @@ export function UsersPage() {
       };
       try {
         await create.mutateAsync(body);
-        notifications.show({ color: "green", message: "User created" });
+        notifications.show({ color: "green", message: t("User created") });
       } catch (e) {
         const s = (e as { response?: { status?: number } })?.response?.status;
         notifications.show({
           color: "red",
-          message: s === 409 ? "A user with that email already exists." : "Couldn't create user",
+          message: s === 409 ? t("A user with that email already exists.") : t("Couldn't create user"),
         });
         throw e; // keep the modal open on failure
       }
@@ -86,7 +87,7 @@ export function UsersPage() {
 
   const toggleStatus = (row: UserRow) => {
     if (row.id === me?.id) {
-      notifications.show({ color: "yellow", message: "You can't block your own account." });
+      notifications.show({ color: "yellow", message: t("You can't block your own account.") });
       return;
     }
     setStatus.mutate(
@@ -95,9 +96,9 @@ export function UsersPage() {
         onSuccess: () =>
           notifications.show({
             color: "green",
-            message: row.isActive ? "User blocked" : "User unblocked",
+            message: row.isActive ? t("User blocked") : t("User unblocked"),
           }),
-        onError: () => notifications.show({ color: "red", message: "Couldn't change status" }),
+        onError: () => notifications.show({ color: "red", message: t("Couldn't change status") }),
       },
     );
   };
@@ -105,26 +106,26 @@ export function UsersPage() {
   const confirmDelete = () => {
     if (!crud.confirmTarget) return;
     hardDelete.mutate(crud.confirmTarget.id, {
-      onSuccess: () => notifications.show({ color: "green", message: "User deleted" }),
-      onError: () => notifications.show({ color: "red", message: "Couldn't delete user" }),
+      onSuccess: () => notifications.show({ color: "green", message: t("User deleted") }),
+      onError: () => notifications.show({ color: "red", message: t("Couldn't delete user") }),
     });
     crud.setConfirmTarget(null);
   };
 
   const fields: FieldConfig[] = crud.editing
     ? [
-        { name: "firstName", label: "First name", type: "text", required: true },
-        { name: "lastName", label: "Last name", type: "text", required: true },
-        { name: "phone", label: "Phone", type: "text" },
-        { name: "role", label: "Role", type: "select", required: true, options: ROLE_OPTIONS },
+        { name: "firstName", label: t("First name"), type: "text", required: true },
+        { name: "lastName", label: t("Last name"), type: "text", required: true },
+        { name: "phone", label: t("Phone"), type: "text" },
+        { name: "role", label: t("Role"), type: "select", required: true, options: ROLE_OPTIONS },
       ]
     : [
-        { name: "firstName", label: "First name", type: "text", required: true },
-        { name: "lastName", label: "Last name", type: "text", required: true },
-        { name: "email", label: "Email", type: "text", required: true },
-        { name: "password", label: "Temporary password", type: "text", required: true },
-        { name: "phone", label: "Phone", type: "text" },
-        { name: "role", label: "Role", type: "select", required: true, options: ROLE_OPTIONS },
+        { name: "firstName", label: t("First name"), type: "text", required: true },
+        { name: "lastName", label: t("Last name"), type: "text", required: true },
+        { name: "email", label: t("Email"), type: "text", required: true },
+        { name: "password", label: t("Temporary password"), type: "text", required: true },
+        { name: "phone", label: t("Phone"), type: "text" },
+        { name: "role", label: t("Role"), type: "select", required: true, options: ROLE_OPTIONS },
       ];
 
   const initialValues: FormValues = crud.editing
@@ -139,9 +140,9 @@ export function UsersPage() {
   return (
     <Container size="lg" py="md">
       <Group justify="space-between" mb="md">
-        <Title order={2}>Users</Title>
+        <Title order={2}>{t("Users")}</Title>
         <Button leftSection={<IconPlus size={16} />} onClick={crud.openCreate}>
-          New user
+          {t("New user")}
         </Button>
       </Group>
 
@@ -155,16 +156,16 @@ export function UsersPage() {
         onPageChange={setPage}
         columns={[
           {
-            header: "Name",
+            header: t("Name"),
             render: (r) => (
               <Text fw={500}>
                 {r.firstName} {r.lastName}
               </Text>
             ),
           },
-          { header: "Email", render: (r) => <Text size="sm">{r.email}</Text> },
+          { header: t("Email"), render: (r) => <Text size="sm">{r.email}</Text> },
           {
-            header: "Role",
+            header: t("Role"),
             render: (r) => (
               <Badge color={ROLE_COLORS[r.role]} variant="light">
                 {r.role}
@@ -175,14 +176,14 @@ export function UsersPage() {
         onEdit={crud.openEdit}
         onToggleStatus={toggleStatus}
         onDelete={crud.setConfirmTarget}
-        deleteLabel="Delete (admin)"
-        emptyMessage="No users yet."
+        deleteLabel={t("Delete (admin)")}
+        emptyMessage={t("No users yet.")}
       />
 
       <ResourceFormModal
         opened={crud.formOpen}
         onClose={crud.closeForm}
-        title={crud.editing ? "Edit user" : "New user"}
+        title={crud.editing ? t("Edit user") : t("New user")}
         submitting={create.isPending || update.isPending}
         onSubmit={submit}
         fields={fields}
@@ -193,9 +194,9 @@ export function UsersPage() {
         opened={!!crud.confirmTarget}
         onClose={() => crud.setConfirmTarget(null)}
         onConfirm={confirmDelete}
-        title="Delete user"
-        message={`Permanently delete ${crud.confirmTarget?.firstName} ${crud.confirmTarget?.lastName}? This cannot be undone.`}
-        confirmLabel="Delete"
+        title={t("Delete user")}
+        message={t("Permanently delete {0} {1}? This cannot be undone.", crud.confirmTarget?.firstName, crud.confirmTarget?.lastName)}
+        confirmLabel={t("Delete")}
         loading={hardDelete.isPending}
       />
     </Container>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { ReactNode } from "react";
 import {
   ActionIcon,
@@ -58,8 +59,8 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
   onEdit,
   onToggleStatus,
   onDelete,
-  deleteLabel = "Delete",
-  emptyMessage = "Nothing here yet.",
+  deleteLabel = t("Delete"),
+  emptyMessage = t("Nothing here yet."),
 }: Props<T>) {
   const hasActions = !!(onEdit || onToggleStatus || onDelete);
 
@@ -72,7 +73,7 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
   }
 
   if (error) {
-    return <Alert color="red">Couldn't load data.</Alert>;
+    return <Alert color="red">{t("Couldn't load data.")}</Alert>;
   }
 
   return (
@@ -85,7 +86,7 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
                 {c.header}
               </Table.Th>
             ))}
-            {showStatus && <Table.Th>Status</Table.Th>}
+            {showStatus && <Table.Th>{t("Status")}</Table.Th>}
             {hasActions && <Table.Th style={{ width: 60 }} />}
           </Table.Tr>
         </Table.Thead>
@@ -113,14 +114,14 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
                 <Table.Td>
                   <Menu shadow="md" position="bottom-end" withinPortal>
                     <Menu.Target>
-                      <ActionIcon variant="subtle" aria-label="Row actions">
+                      <ActionIcon variant="subtle" aria-label={t("Row actions")}>
                         <IconDots size={18} />
                       </ActionIcon>
                     </Menu.Target>
                     <Menu.Dropdown>
                       {onEdit && (
                         <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => onEdit(row)}>
-                          Edit
+                          {t("Edit")}
                         </Menu.Item>
                       )}
                       {onToggleStatus && (
@@ -134,7 +135,7 @@ export function ResourceTable<T extends { id: number; status?: Status }>({
                           }
                           onClick={() => onToggleStatus(row)}
                         >
-                          {row.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                          {row.status === "ACTIVE" ? t("Deactivate") : t("Activate")}
                         </Menu.Item>
                       )}
                       {onDelete && (

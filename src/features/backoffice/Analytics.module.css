@@ -21,7 +21,7 @@
 }
 
 .tooltip {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: 14px;
   padding: 10px 12px;

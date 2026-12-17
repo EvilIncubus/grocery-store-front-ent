@@ -1,3 +1,4 @@
+import { t, tr } from "@/i18n";
 import { useState } from "react";
 import {
   Alert,
@@ -59,8 +60,8 @@ function HardDeleteSection({
     if (!target) return;
     deleteMutation.mutate(target.id, {
       onSuccess: () =>
-        notifications.show({ color: "green", message: `${target.label} deleted` }),
-      onError: () => notifications.show({ color: "red", message: `Couldn't delete ${noun}` }),
+        notifications.show({ color: "green", message: t("{0} deleted", target.label) }),
+      onError: () => notifications.show({ color: "red", message: t("Couldn't delete {0}", noun) }),
     });
     setTarget(null);
   };
@@ -72,15 +73,15 @@ function HardDeleteSection({
       </Center>
     );
   }
-  if (error) return <Alert color="red">Couldn't load {noun}s.</Alert>;
+  if (error) return <Alert color="red">{t("Couldn't load this list.")}</Alert>;
 
   return (
     <Card withBorder padding="lg">
       <Table verticalSpacing="sm" highlightOnHover>
         <Table.Thead>
           <Table.Tr>
-            <Table.Th style={{ width: 70 }}>ID</Table.Th>
-            <Table.Th>Item</Table.Th>
+            <Table.Th style={{ width: 70 }}>{t("ID")}</Table.Th>
+            <Table.Th>{t("Item")}</Table.Th>
             <Table.Th style={{ width: 120 }} />
           </Table.Tr>
         </Table.Thead>
@@ -89,7 +90,7 @@ function HardDeleteSection({
             <Table.Tr>
               <Table.Td colSpan={3}>
                 <Text c="dimmed" size="sm" ta="center" py="md">
-                  No {noun}s.
+                  {t("Nothing of this kind.")}
                 </Text>
               </Table.Td>
             </Table.Tr>
@@ -113,7 +114,7 @@ function HardDeleteSection({
                   leftSection={<IconTrash size={14} />}
                   onClick={() => setTarget(r)}
                 >
-                  Delete
+                  {t("Delete")}
                 </Button>
               </Table.Td>
             </Table.Tr>
@@ -131,9 +132,9 @@ function HardDeleteSection({
         opened={!!target}
         onClose={() => setTarget(null)}
         onConfirm={confirm}
-        title={`Hard-delete ${noun}`}
-        message={`Permanently delete "${target?.label}" (#${target?.id})? This bypasses soft-delete and cannot be undone.`}
-        confirmLabel="Hard delete"
+        title={t("Hard-delete {0}", noun)}
+        message={t("Permanently delete \"{0}\" (#{1})? This bypasses soft-delete and cannot be undone.", target?.label, target?.id)}
+        confirmLabel={t("Hard delete")}
         loading={deleteMutation.isPending}
       />
     </Card>
@@ -162,45 +163,44 @@ export function HardDeletePage() {
   return (
     <Container size="lg" py="md">
       <Stack gap="md">
-        <Title order={2}>Hard delete</Title>
-        <Alert color="orange" icon={<IconAlertTriangle size={18} />} title="Destructive area">
-          These actions permanently remove records — they are not the everyday soft-delete (status
-          toggle). Use with care; deletions cannot be undone.
+        <Title order={2}>{t("Hard delete")}</Title>
+        <Alert color="orange" icon={<IconAlertTriangle size={18} />} title={t("Destructive area")}>
+          {t("These actions permanently remove records — they are not the everyday soft-delete (status toggle). Use with care; deletions cannot be undone.")}
         </Alert>
 
         <Tabs defaultValue="categories" keepMounted={false}>
           <Tabs.List>
-            <Tabs.Tab value="categories">Categories</Tabs.Tab>
-            <Tabs.Tab value="product-types">Product types</Tabs.Tab>
-            <Tabs.Tab value="products">Products</Tabs.Tab>
-            <Tabs.Tab value="vendors">Vendors</Tabs.Tab>
-            <Tabs.Tab value="batches">Batches</Tabs.Tab>
-            <Tabs.Tab value="users">Users</Tabs.Tab>
+            <Tabs.Tab value="categories">{t("Categories")}</Tabs.Tab>
+            <Tabs.Tab value="product-types">{t("Product types")}</Tabs.Tab>
+            <Tabs.Tab value="products">{t("Products")}</Tabs.Tab>
+            <Tabs.Tab value="vendors">{t("Vendors")}</Tabs.Tab>
+            <Tabs.Tab value="batches">{t("Batches")}</Tabs.Tab>
+            <Tabs.Tab value="users">{t("Users")}</Tabs.Tab>
           </Tabs.List>
 
           <Tabs.Panel value="categories" pt="md">
             <HardDeleteSection
-              noun="category"
+              noun={t("category")}
               loading={categories.isLoading}
               error={categories.isError}
               deleteMutation={categoryDelete}
-              rows={(categories.data ?? []).map((c) => ({ id: c.id, label: c.name }))}
+              rows={(categories.data ?? []).map((c) => ({ id: c.id, label: tr(c.name) }))}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="product-types" pt="md">
             <HardDeleteSection
-              noun="product type"
+              noun={t("product type")}
               loading={productTypes.isLoading}
               error={productTypes.isError}
               deleteMutation={productTypeDelete}
-              rows={(productTypes.data ?? []).map((t) => ({ id: t.id, label: t.name }))}
+              rows={(productTypes.data ?? []).map((t) => ({ id: t.id, label: tr(t.name) }))}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="products" pt="md">
             <HardDeleteSection
-              noun="product"
+              noun={t("product")}
               loading={products.isLoading}
               error={products.isError}
               deleteMutation={productDelete}
@@ -209,7 +209,7 @@ export function HardDeletePage() {
               onPageChange={setProductPage}
               rows={(products.data?.content ?? []).map((p) => ({
                 id: p.id,
-                label: p.name,
+                label: tr(p.name),
                 sublabel: formatMoney(p.price),
               }))}
             />
@@ -217,17 +217,17 @@ export function HardDeletePage() {
 
           <Tabs.Panel value="vendors" pt="md">
             <HardDeleteSection
-              noun="vendor"
+              noun={t("vendor")}
               loading={vendors.isLoading}
               error={vendors.isError}
               deleteMutation={vendorDelete}
-              rows={(vendors.data ?? []).map((v) => ({ id: v.id, label: v.name }))}
+              rows={(vendors.data ?? []).map((v) => ({ id: v.id, label: tr(v.name) }))}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="batches" pt="md">
             <HardDeleteSection
-              noun="batch"
+              noun={t("batch")}
               loading={batches.isLoading}
               error={batches.isError}
               deleteMutation={batchDelete}
@@ -236,15 +236,15 @@ export function HardDeletePage() {
               onPageChange={setBatchPage}
               rows={(batches.data?.content ?? []).map((b) => ({
                 id: b.id,
-                label: `Batch #${b.id}`,
-                sublabel: `Qty ${b.quantity} · expires ${formatDate(b.expirationDate)}`,
+                label: t("Batch #{0}", b.id),
+                sublabel: t("Qty {0} · expires {1}", b.quantity, formatDate(b.expirationDate)),
               }))}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="users" pt="md">
             <HardDeleteSection
-              noun="user"
+              noun={t("user")}
               loading={users.isLoading}
               error={users.isError}
               deleteMutation={userDelete}

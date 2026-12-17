@@ -1,6 +1,8 @@
+import { t, tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import {
   Alert,
+  Badge,
   Box,
   Button,
   Container,
@@ -11,9 +13,10 @@ import {
   Skeleton,
   Stack,
   Text,
+  TextInput,
   ThemeIcon,
 } from "@mantine/core";
-import { IconArrowRight, IconMapPin, IconPlus } from "@tabler/icons-react";
+import { IconArrowRight, IconMapPin, IconPlus, IconTicket } from "@tabler/icons-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Thumb } from "@/components/layout/Thumb";
@@ -21,12 +24,15 @@ import basketArt from "@/assets/art/strawberries.svg";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { Link, useNavigate } from "react-router-dom";
-import type { AddressRequest } from "@/types";
+import type { AddressRequest, DeliverySlot } from "@/types";
+import { apiMessage, useDeliverySlots, useQuote } from "@/api/shop";
+import { DeliverySlots } from "./DeliverySlots";
 import { useCart } from "@/api/cart";
 import { useAddresses, useCreateAddress } from "@/api/addresses";
 import { useCreateOrder } from "@/api/orders";
 import { AddressFormModal } from "@/features/profile/AddressFormModal";
 import { formatMoney } from "@/lib/format";
+import { dealBreakdown } from "@/lib/deals";
 
 export function CheckoutPage() {
   const { data: cart, isLoading: cartLoading } = useCart();
@@ -37,6 +43,33 @@ export function CheckoutPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opened, { open, close }] = useDisclosure(false);
+  const { data: slots } = useDeliverySlots();
+  const [slot, setSlot] = useState<DeliverySlot | null>(null);
+  const [codeInput, setCodeInput] = useState("");
+  const [promo, setPromo] = useState<string | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const quote = useQuote(promo, cart?.total ?? 0);
+
+  // the earliest free window starts selected
+  useEffect(() => {
+    if (!slot && slots) {
+      setSlot(slots.find((s) => s.available > 0) ?? null);
+    }
+  }, [slots, slot]);
+
+  // a code that stops applying (basket shrank, code switched off) is dropped with its reason
+  useEffect(() => {
+    if (promo && quote.isError) {
+      setPromoError(apiMessage(quote.error) ?? t("This promo code is not valid"));
+      setPromo(null);
+    }
+  }, [promo, quote.isError, quote.error]);
+
+  const applyPromo = () => {
+    const code = codeInput.trim().toUpperCase();
+    setPromoError(null);
+    setPromo(code || null);
+  };
 
   // Default the address selection to the first one available.
   useEffect(() => {
@@ -61,11 +94,11 @@ export function CheckoutPage() {
       <Container size="md">
         <EmptyState
           art={basketArt}
-          title="Nothing to check out yet"
-          text="Your basket is empty. Add something tasty first."
+          title={t("Nothing to check out yet")}
+          text={t("Your basket is empty. Add something tasty first.")}
           action={
             <Button component={Link} to="/" size="lg" color="tangerine">
-              Back to the shop
+              {t("Back to the shop")}
             </Button>
           }
         />
@@ -80,12 +113,17 @@ export function CheckoutPage() {
 
   const placeOrder = () => {
     if (!selected) {
-      setError("Please choose a delivery address.");
+      setError(t("Please choose a delivery address."));
       return;
     }
     setError(null);
     createOrder.mutate(
-      { addressId: Number(selected) },
+      {
+        addressId: Number(selected),
+        deliveryDate: slot?.date,
+        deliverySlot: slot?.slot,
+        promoCode: quote.data?.promoCode ?? undefined,
+      },
       {
         onSuccess: (order) => navigate(`/pay/${order.id}`),
         onError: (e) => {
@@ -93,8 +131,8 @@ export function CheckoutPage() {
             ?.response;
           setError(
             res?.status === 409
-              ? res.data?.message ?? "An item in your cart is no longer available."
-              : "Couldn't place the order. Please try again.",
+              ? res.data?.message ?? t("An item in your cart is no longer available.")
+              : t("Couldn't place the order. Please try again."),
           );
         },
       },
@@ -103,7 +141,7 @@ export function CheckoutPage() {
 
   return (
     <Container size="xl" py={48}>
-      <PageHeader eyebrow="Checkout" title={<>Where should it <em>go?</em></>} subtitle="Step 1 of 2: delivery address and review" />
+      <PageHeader eyebrow={t("Checkout")} title={<>{t("Where should it")}{" "}<em>{t("go?")}</em></>} subtitle={t("Step 1 of 2: delivery address and review")} />
 
       {error && (
         <Alert color="red" radius="lg" mb="lg">
@@ -120,17 +158,17 @@ export function CheckoutPage() {
                   <IconMapPin size={20} />
                 </ThemeIcon>
                 <Text fw={700} fz="lg">
-                  Delivery address
+                  {t("Delivery address")}
                 </Text>
               </Group>
               <Button variant="light" leftSection={<IconPlus size={16} />} onClick={open} data-testid="add-address">
-                Add new
+                {t("Add new")}
               </Button>
             </Group>
 
             {addresses && addresses.length === 0 ? (
               <Text c="dimmed" size="sm">
-                No addresses yet. Add one to continue.
+                {t("No addresses yet. Add one to continue.")}
               </Text>
             ) : (
               <Radio.Group value={selected} onChange={setSelected}>
@@ -142,7 +180,7 @@ export function CheckoutPage() {
                         <div>
                           <Text fw={650}>
                             {a.street} {a.houseNumber}
-                            {a.apartment ? `, apt ${a.apartment}` : ""}
+                            {a.apartment ? t(", apt {0}", a.apartment) : ""}
                           </Text>
                           <Text fz="sm" c="dimmed">
                             {a.city} {a.postalCode}
@@ -155,12 +193,13 @@ export function CheckoutPage() {
               </Radio.Group>
             )}
           </Box>
+          {slots && <DeliverySlots slots={slots} value={slot} onChange={setSlot} />}
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 5 }}>
           <Box className="surface" p="xl">
             <Text fw={700} fz="lg" mb="md">
-              Your order
+              {t("Your order")}
             </Text>
             <Stack gap="sm">
               {items.map((item) => (
@@ -168,10 +207,10 @@ export function CheckoutPage() {
                   <Thumb src={item.imageUrl} alt="" size={48} />
                   <Box style={{ flex: 1, minWidth: 0 }}>
                     <Text fw={600} fz="sm" truncate>
-                      {item.productName}
+                      {tr(item.productName)}
                     </Text>
-                    <Text fz="xs" c="dimmed">
-                      {item.quantity} × {formatMoney(item.unitPrice)}
+                    <Text fz="xs" c={item.dealQuantity ? "tangerine.8" : "dimmed"}>
+                      {dealBreakdown(item) ?? `${item.quantity} × ${formatMoney(item.unitPrice)}`}
                     </Text>
                   </Box>
                   <Text fw={650} fz="sm">
@@ -181,10 +220,69 @@ export function CheckoutPage() {
               ))}
             </Stack>
             <Divider my="lg" />
-            <Group justify="space-between" align="baseline">
-              <Text fw={700}>Total</Text>
-              <Text className="price" fz={30} c="forest.9">
-                {formatMoney(cart?.total ?? 0)}
+            <Group gap="xs" align="flex-start" wrap="nowrap">
+              <TextInput
+                placeholder={t("Promo code")}
+                aria-label={t("Promo code")}
+                value={codeInput}
+                error={promoError}
+                leftSection={<IconTicket size={16} />}
+                onChange={(e) => setCodeInput(e.currentTarget.value)}
+                onKeyDown={(e) => e.key === "Enter" && applyPromo()}
+                style={{ flex: 1 }}
+              />
+              <Button variant="light" onClick={applyPromo} disabled={!codeInput.trim()}>
+                {t("Apply")}
+              </Button>
+            </Group>
+            {quote.data?.promoCode && (
+              <Group justify="space-between" mt="xs">
+                <Badge variant="light" color="forest" size="lg">
+                  {quote.data.promoCode} · {quote.data.promoDescription}
+                </Badge>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="compact-xs"
+                  onClick={() => {
+                    setPromo(null);
+                    setCodeInput("");
+                  }}
+                >
+                  {t("Remove")}
+                </Button>
+              </Group>
+            )}
+            <Stack gap={6} mt="md">
+              <Group justify="space-between">
+                <Text c="dimmed" fz="sm">
+                  {t("Items")}
+                </Text>
+                <Text fz="sm">{formatMoney(cart?.total ?? 0)}</Text>
+              </Group>
+              {!!quote.data?.discount && (
+                <Group justify="space-between">
+                  <Text c="forest.7" fz="sm">
+                    {t("Discount")}
+                  </Text>
+                  <Text c="forest.7" fz="sm">
+                    −{formatMoney(quote.data.discount)}
+                  </Text>
+                </Group>
+              )}
+              <Group justify="space-between">
+                <Text c="dimmed" fz="sm">
+                  {t("Delivery")}
+                </Text>
+                <Text fz="sm">
+                  {!quote.data ? "…" : quote.data.deliveryFee > 0 ? formatMoney(quote.data.deliveryFee) : t("Free")}
+                </Text>
+              </Group>
+            </Stack>
+            <Group justify="space-between" align="baseline" mt="md">
+              <Text fw={700}>{t("Total")}</Text>
+              <Text className="price" fz={30} c="var(--brand-text)" data-testid="checkout-total">
+                {formatMoney(quote.data?.total ?? cart?.total ?? 0)}
               </Text>
             </Group>
             <Button
@@ -198,7 +296,7 @@ export function CheckoutPage() {
               loading={createOrder.isPending}
               onClick={placeOrder}
             >
-              Place order
+              {t("Place order")}
             </Button>
           </Box>
         </Grid.Col>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import {
   ActionIcon,
@@ -46,9 +47,9 @@ function ProfileDetails() {
       phone: user?.phone ?? "",
     },
     validate: {
-      firstName: (v) => (v.trim() ? null : "Required"),
-      lastName: (v) => (v.trim() ? null : "Required"),
-      phone: (v) => (v.trim() ? null : "Required"),
+      firstName: (v) => (v.trim() ? null : t("Required")),
+      lastName: (v) => (v.trim() ? null : t("Required")),
+      phone: (v) => (v.trim() ? null : t("Required")),
     },
   });
 
@@ -56,10 +57,10 @@ function ProfileDetails() {
     setSaving(true);
     try {
       await updateProfile(values);
-      notifications.show({ color: "forest", message: "Profile updated" });
+      notifications.show({ color: "forest", message: t("Profile updated") });
       form.resetDirty();
     } catch {
-      notifications.show({ color: "red", message: "Couldn't update profile" });
+      notifications.show({ color: "red", message: t("Couldn't update profile") });
     } finally {
       setSaving(false);
     }
@@ -72,20 +73,20 @@ function ProfileDetails() {
           <IconUser size={20} />
         </ThemeIcon>
         <Text fw={700} fz="lg">
-          My details
+          {t("My details")}
         </Text>
       </Group>
       <form onSubmit={handleSubmit}>
         <Stack>
-          <TextInput label="Email" value={user?.email ?? ""} disabled readOnly />
+          <TextInput label={t("Email")} value={user?.email ?? ""} disabled readOnly />
           <Group grow>
-            <TextInput label="First name" withAsterisk {...form.getInputProps("firstName")} />
-            <TextInput label="Last name" withAsterisk {...form.getInputProps("lastName")} />
+            <TextInput label={t("First name")} withAsterisk {...form.getInputProps("firstName")} />
+            <TextInput label={t("Last name")} withAsterisk {...form.getInputProps("lastName")} />
           </Group>
-          <TextInput label="Phone" withAsterisk {...form.getInputProps("phone")} />
+          <TextInput label={t("Phone")} withAsterisk {...form.getInputProps("phone")} />
           <Group justify="flex-end">
             <Button type="submit" loading={saving} disabled={!form.isDirty()}>
-              Save changes
+              {t("Save changes")}
             </Button>
           </Group>
         </Stack>
@@ -114,16 +115,16 @@ function AddressBook() {
   const handleSubmit = async (body: AddressRequest) => {
     if (editing) {
       await updateAddress.mutateAsync({ id: editing.id, body });
-      notifications.show({ color: "forest", message: "Address updated" });
+      notifications.show({ color: "forest", message: t("Address updated") });
     } else {
       await createAddress.mutateAsync(body);
-      notifications.show({ color: "forest", message: "Address added" });
+      notifications.show({ color: "forest", message: t("Address added") });
     }
   };
 
   const handleDelete = (a: Address) => {
     deleteAddress.mutate(a.id, {
-      onSuccess: () => notifications.show({ color: "forest", message: "Address removed" }),
+      onSuccess: () => notifications.show({ color: "forest", message: t("Address removed") }),
     });
   };
 
@@ -135,19 +136,19 @@ function AddressBook() {
             <IconMapPin size={20} />
           </ThemeIcon>
           <Text fw={700} fz="lg">
-            Delivery addresses
+            {t("Delivery addresses")}
           </Text>
         </Group>
         <Button variant="light" leftSection={<IconPlus size={16} />} onClick={openNew}>
-          Add address
+          {t("Add address")}
         </Button>
       </Group>
 
       {isLoading && <Loader />}
-      {isError && <Alert color="red">Couldn't load addresses.</Alert>}
+      {isError && <Alert color="red">{t("Couldn't load addresses.")}</Alert>}
       {addresses && addresses.length === 0 && (
         <Text c="dimmed" size="sm">
-          No addresses yet. Add one for checkout.
+          {t("No addresses yet. Add one for checkout.")}
         </Text>
       )}
 
@@ -163,20 +164,20 @@ function AddressBook() {
             <Box>
               <Text fw={600}>
                 {a.street} {a.houseNumber}
-                {a.apartment ? `, apt ${a.apartment}` : ""}
+                {a.apartment ? t(", apt {0}", a.apartment) : ""}
               </Text>
               <Text size="sm" c="dimmed">
                 {a.city}, {a.postalCode}
               </Text>
             </Box>
             <Group gap="xs">
-              <ActionIcon variant="subtle" aria-label="Edit address" onClick={() => openEdit(a)}>
+              <ActionIcon variant="subtle" aria-label={t("Edit address")} onClick={() => openEdit(a)}>
                 <IconEdit size={18} />
               </ActionIcon>
               <ActionIcon
                 variant="subtle"
                 color="red"
-                aria-label="Delete address"
+                aria-label={t("Delete address")}
                 onClick={() => handleDelete(a)}
               >
                 <IconTrash size={18} />
@@ -202,9 +203,9 @@ export function ProfilePage() {
   return (
     <Container size="lg" py={48}>
       <PageHeader
-        eyebrow="Your account"
-        title={<>Hello{user?.firstName ? ", " : ""}<em>{user?.firstName ?? "there"}</em></>}
-        subtitle="Keep your details and delivery addresses up to date."
+        eyebrow={t("Your account")}
+        title={<>{t("Hello")}{user?.firstName ? ", " : ""}<em>{user?.firstName ?? t("there")}</em></>}
+        subtitle={t("Keep your details and delivery addresses up to date.")}
       />
       <Grid gap="xl">
         <Grid.Col span={{ base: 12, md: 6 }}>

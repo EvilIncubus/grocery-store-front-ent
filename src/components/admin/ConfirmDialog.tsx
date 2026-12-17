@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Button, Group, Modal, Text } from "@mantine/core";
 
 interface Props {
@@ -18,7 +19,7 @@ export function ConfirmDialog({
   onConfirm,
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel = t("Confirm"),
   confirmColor = "red",
   loading,
 }: Props) {
@@ -27,7 +28,7 @@ export function ConfirmDialog({
       <Text size="sm">{message}</Text>
       <Group justify="flex-end" mt="lg">
         <Button variant="subtle" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button color={confirmColor} loading={loading} onClick={onConfirm}>
           {confirmLabel}

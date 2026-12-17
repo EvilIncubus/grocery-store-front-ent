@@ -49,6 +49,11 @@ Both the backend demo seed and the mock API create the same users. Password for 
 - **Staff/Manager:** manage categories, product types, products, vendors, and batches; view and
   progress orders.
 - **Admin:** everything staff can do, plus user management and admin-only hard-delete.
+- **Shop extras:** rescue deals on short-dated stock, delivery time slots, promo codes, favourites
+  and "buy it again", recipes that fill the basket, ratings and reviews, printable receipts.
+- **Back office extras:** batches from order to shelf to bin, restock suggestions, expiry and waste
+  dashboard, a drag-and-drop picking board with live updates, the demo email outbox, CSV exports.
+- **Everywhere:** English / Russian switch (`src/i18n`, English text is the key) and dark mode.
 
 ## Available scripts
 

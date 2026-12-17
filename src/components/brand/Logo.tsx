@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Group, Text } from "@mantine/core";
 import { Link } from "react-router-dom";
 
@@ -20,7 +21,7 @@ export function LogoMark({ size = 36, inverted = false }: { size?: number; inver
 /** Mark + wordmark, linking home. */
 export function Logo({ inverted = false, to = "/", suffix }: { inverted?: boolean; to?: string; suffix?: string }) {
   return (
-    <Link to={to} style={{ textDecoration: "none", display: "inline-flex", flex: "none" }} aria-label="Groceries Story home">
+    <Link to={to} style={{ textDecoration: "none", display: "inline-flex", flex: "none" }} aria-label={t("Groceries Story home")}>
       <Group gap={10} wrap="nowrap">
       <LogoMark inverted={inverted} />
       <Text
@@ -29,10 +30,10 @@ export function Logo({ inverted = false, to = "/", suffix }: { inverted?: boolea
         fw={650}
         fz={21}
         lh={1}
-        c={inverted ? "#FBF8F2" : "forest.9"}
+        c={inverted ? "#FBF8F2" : "var(--brand-text)"}
         style={{ letterSpacing: "-0.03em", whiteSpace: "nowrap" }}
       >
-        Groceries<Text span inherit c="tangerine.6" fs="italic"> Story</Text>
+        {t("Groceries")}<Text span inherit c="tangerine.6" fs="italic">{" "}{t("Story")}</Text>
         {suffix && (
           <Text span ff="text" fz={11} fw={700} c="dimmed" ml={8} tt="uppercase" style={{ letterSpacing: "0.12em" }}>
             {suffix}

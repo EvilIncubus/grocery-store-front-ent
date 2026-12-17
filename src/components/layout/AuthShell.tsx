@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { ReactNode } from "react";
 import { Stack, Text, Title } from "@mantine/core";
 import strawberries from "@/assets/art/strawberries.svg";
@@ -36,10 +37,10 @@ export function AuthShell({
         </div>
         <Stack gap="sm" maw={440}>
           <Title order={2} c="#fbf8f2" fz={40}>
-            Your weekly shop, <em style={{ color: "var(--mantine-color-tangerine-4)" }}>sorted.</em>
+            {t("Your weekly shop,")}{" "}<em style={{ color: "var(--mantine-color-tangerine-4)" }}>{t("sorted.")}</em>
           </Title>
           <Text c="#cfe0d5" fz="md" lh={1.6}>
-            Save your addresses, reorder favourites and follow every order from basket to doorstep.
+            {t("Save your addresses, reorder favourites and follow every order from basket to doorstep.")}
           </Text>
         </Stack>
       </aside>

@@ -1,3 +1,4 @@
+import { t, plural, tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Badge, Combobox, Group, Loader, Text, TextInput, useCombobox } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -107,8 +108,8 @@ export function HeaderSearch() {
             onKeyDown={(e) => {
               if (e.key === "Escape") close();
             }}
-            placeholder="Search milk, croissants, peaches…"
-            aria-label="Search products"
+            placeholder={t("Search milk, croissants, peaches…")}
+            aria-label={t("Search products")}
             radius="xl"
             leftSection={<IconSearch size={18} stroke={1.8} />}
             rightSection={isFetching && enabled ? <Loader size={16} color="forest" /> : null}
@@ -121,14 +122,14 @@ export function HeaderSearch() {
           <Combobox.Options>
             {hits.length === 0 && !isFetching ? (
               <Combobox.Empty className={classes.empty}>
-                <Text fw={650}>Nothing for “{debounced}”</Text>
+                <Text fw={650}>{t("Nothing for “{0}”", debounced)}</Text>
                 <Text size="sm" c="dimmed">
-                  Try a shorter word, like “milk” or “bread”.
+                  {t("Try a shorter word, like “milk” or “bread”.")}
                 </Text>
               </Combobox.Empty>
             ) : null}
             {hits.length > 0 ? (
-              <Text className={classes.groupLabel}>Products</Text>
+              <Text className={classes.groupLabel}>{t("Products")}</Text>
             ) : null}
             {hits.map((p) => {
               const soldOut = p.availableQuantity <= 0 || p.status !== "ACTIVE";
@@ -138,15 +139,15 @@ export function HeaderSearch() {
                     <Thumb src={p.imageUrl} alt="" size={44} />
                     <div className={classes.text}>
                       <Text fw={650} size="sm" lineClamp={1}>
-                        <Highlight text={p.name} query={debounced} />
+                        <Highlight text={tr(p.name)} query={debounced} />
                       </Text>
                       <Text size="xs" c="dimmed" lineClamp={1}>
-                        {p.productType.name} · {p.vendor.name}
+                        {tr(p.productType.name)} · {tr(p.vendor.name)}
                       </Text>
                     </div>
                     {soldOut ? (
                       <Badge size="sm" variant="light" color="gray">
-                        Sold out
+                        {t("Sold out")}
                       </Badge>
                     ) : (
                       <Text className="price" size="sm">
@@ -161,7 +162,7 @@ export function HeaderSearch() {
               <Combobox.Option value={ALL} className={classes.all}>
                 <Group justify="space-between" wrap="nowrap">
                   <Text size="sm" fw={650}>
-                    See all {total} {total === 1 ? "result" : "results"} for “{debounced}”
+                    {t("See all {0}", total)}{" "}{plural(total, "result", "results")}{" "}{t("for “{0}”", debounced)}
                   </Text>
                   <IconArrowRight size={16} />
                 </Group>
