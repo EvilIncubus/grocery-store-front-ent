@@ -766,6 +766,14 @@ export const ru: Record<string, string> = {
   "Saturday": "Суббота",
   "Sunday": "Воскресенье",
   "tomorrow": "завтра",
+  "New order #{0} to pick": "Новый заказ №{0} к сборке",
+  "{0} paid {1}. The order is waiting on the picking board.": "{0} оплатил(а) {1}. Заказ ждёт на доске сборки.",
+  "Team mail, and what the shop has written to customers.": "Почта команды и письма, отправленные покупателям.",
+  "Receipts and order updates also go to your email address.": "Чеки и новости о заказах также приходят на вашу почту.",
+  "New paid orders and cancellations also go to the company mailbox, and customers get their receipts by email.": "Новые оплаченные заказы и отмены также приходят на почту компании, а покупатели получают чеки по email.",
+  "Team inbox": "Почта команды",
+  "Sent to customers": "Отправлено покупателям",
+  "Hello team,": "Привет, команда!",
 };
 
 /** Forms for 1, 2-4 and 5+. */

@@ -1,5 +1,6 @@
 import { t, locale } from "@/i18n";
-import { Alert, Box, Button, Center, Container, Group, Loader, Stack, Text, ThemeIcon } from "@mantine/core";
+import { useState } from "react";
+import { Alert, Box, Button, Center, Container, Group, Loader, SegmentedControl, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconInfoCircle, IconMail } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { useOutbox } from "@/api/outbox";
@@ -7,17 +8,32 @@ import { useIsCustomer } from "@/api/shop";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { emailBody, emailSubject } from "./emailText";
 
-/** The demo outbox: every email the shop would have sent. */
+/** Every email the shop wrote: customers see theirs, staff the team inbox and what customers got. */
 export function OutboxPage() {
-  const { data, isLoading } = useOutbox();
+  const { data: all, isLoading } = useOutbox();
   const customer = useIsCustomer();
+  const [box, setBox] = useState<"team" | "customers">("team");
+  const data = customer ? all : (all ?? []).filter((e) => (e.audience === "STAFF") === (box === "team"));
 
   return (
     <Container size="md" py={customer ? 48 : "md"}>
-      <PageHeader eyebrow={t("Mail")} title={t("Emails")} subtitle={customer ? t("What we've written to you.") : t("What the shop has written to customers.")} />
+      <PageHeader eyebrow={t("Mail")} title={t("Emails")} subtitle={customer ? t("What we've written to you.") : t("Team mail, and what the shop has written to customers.")} />
       <Alert variant="light" color="blue" radius="lg" icon={<IconInfoCircle size={18} />} mb="lg">
-        {t("This is a demo shop, so nothing is really sent. The messages are collected here instead.")}
+        {customer
+          ? t("Receipts and order updates also go to your email address.")
+          : t("New paid orders and cancellations also go to the company mailbox, and customers get their receipts by email.")}
       </Alert>
+      {!customer && (
+        <SegmentedControl
+          mb="lg"
+          value={box}
+          onChange={(v) => setBox(v as "team" | "customers")}
+          data={[
+            { value: "team", label: t("Team inbox") },
+            { value: "customers", label: t("Sent to customers") },
+          ]}
+        />
+      )}
       {isLoading ? (
         <Center py={60}>
           <Loader />
@@ -45,7 +61,7 @@ export function OutboxPage() {
                     {t("To {0}", e.recipient)}
                   </Text>
                   <Text fz="sm" mt={6}>
-                    {t("Hi")}{" "}{e.firstName || t("there")}! {emailBody(e)}
+                    {e.audience === "STAFF" ? t("Hello team,") : `${t("Hi")} ${e.firstName || t("there")}!`} {emailBody(e)}
                   </Text>
                   {customer && (
                     <Button component={Link} to={`/orders/${e.orderId}/receipt`} variant="subtle" size="compact-sm" mt={6} px={0}>
