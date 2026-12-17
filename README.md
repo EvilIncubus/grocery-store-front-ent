@@ -125,3 +125,24 @@ deployment > Functions > Real-time logs > Begin log stream. Cloudflare does not 
 personal data, so don't store copies longer than needed.
 
 Locally: `npm run build && npx wrangler@4 pages dev dist` and watch the terminal.
+
+### Visit history (D1)
+
+When the Pages project has a D1 binding named `VISITS` (Cloudflare > Workers & Pages > grocery-store > Settings >
+Bindings > D1 database, database `grocery-visits`), every visit is also saved to the `visits` table. The table is
+created on first use; rows older than 30 days are deleted. Without the binding the middleware only logs.
+
+Read it in Cloudflare > Storage & databases > D1 > grocery-visits > Console, for example:
+
+```sql
+-- latest visits
+SELECT at, ip, country, city, network, path, likely_bot, user_agent FROM visits ORDER BY at DESC LIMIT 50;
+-- who visited most (people only)
+SELECT ip, country, city, network, COUNT(*) AS pages, MIN(at) AS first, MAX(at) AS last
+FROM visits WHERE likely_bot = 0 GROUP BY ip ORDER BY pages DESC LIMIT 30;
+-- visits per day, people vs bots
+SELECT substr(at, 1, 10) AS day, SUM(likely_bot = 0) AS people, SUM(likely_bot) AS bots
+FROM visits GROUP BY day ORDER BY day DESC;
+```
+
+Locally: `npx wrangler@4 pages dev dist --d1 VISITS=visits-local`.
