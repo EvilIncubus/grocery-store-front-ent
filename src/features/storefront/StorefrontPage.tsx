@@ -1,3 +1,4 @@
+import { installed } from "@/features/getapp/GetAppPage";
 import { t, plural, tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -25,13 +26,14 @@ import { useDebouncedValue } from "@mantine/hooks";
 import {
   IconAdjustmentsHorizontal,
   IconArrowDown,
+  IconDeviceMobile,
   IconArrowRight,
   IconFlame,
   IconLeaf,
   IconSearch,
   IconSparkles,
 } from "@tabler/icons-react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import type { CategoryTree, ProductFilters, ProductSort } from "@/types";
 import { useCategoryTree, useDeals, useProducts, useVendors } from "@/api/catalog";
 import { useAddToCart } from "@/features/cart/useAddToCart";
@@ -139,6 +141,20 @@ function Hero({ onShop }: { onShop: () => void }) {
                     {t("Browse aisles")}
                   </Button>
                 </Group>
+                {!installed() && (
+                  <Button
+                    component={Link}
+                    to="/app"
+                    variant="white"
+                    color="dark"
+                    radius="xl"
+                    w="fit-content"
+                    leftSection={<IconDeviceMobile size={18} />}
+                    data-testid="hero-get-app"
+                  >
+                    {t("Get the app")} · Android & iPhone
+                  </Button>
+                )}
                 <Group gap={40} mt={8}>
                   {[
                     { value: all?.totalElements, label: t("Products") },

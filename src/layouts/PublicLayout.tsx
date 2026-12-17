@@ -20,6 +20,7 @@ import {
   IconChevronDown,
   IconHeart,
   IconMail,
+  IconDeviceMobile,
   IconLayoutDashboard,
   IconLogout,
   IconPackage,
@@ -65,6 +66,9 @@ function AccountMenu() {
         </Menu.Item>
         <Menu.Item component={Link} to="/orders" leftSection={<IconPackage size={17} />}>
           {t("Orders")}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/app" leftSection={<IconDeviceMobile size={17} />}>
+          {t("Get the app")}
         </Menu.Item>
         <Menu.Item component={Link} to="/emails" leftSection={<IconMail size={17} />}>
           {t("Emails")}
@@ -123,6 +127,7 @@ function Footer() {
             <div className={classes.footerHeading}>{t("Account")}</div>
             <Stack gap={0}>
               <Link to="/recipes" className={classes.footerLink}>{t("Recipes")}</Link>
+              <Link to="/app" className={classes.footerLink}>{t("Get the app")}</Link>
               {isAuthenticated ? (
                 <>
                   <Link to="/orders" className={classes.footerLink}>{t("Orders")}</Link>
@@ -193,7 +198,7 @@ export function PublicLayout() {
           <Box visibleFrom="sm" style={{ flex: 1 }}>
             <HeaderSearch />
           </Box>
-          <Group gap="sm" wrap="nowrap" ml="auto">
+          <Group gap={6} wrap="nowrap" ml="auto" style={{ minWidth: 0 }}>
             <LangSwitch />
             <ThemeToggle />
             <Button component={Link} to="/recipes" variant="subtle" color="ink" leftSection={<IconChefHat size={18} />} visibleFrom="md">
@@ -201,11 +206,15 @@ export function PublicLayout() {
             </Button>
             {!isAuthenticated && (
               <>
-                <Button component={Link} to="/login" variant="subtle" color="ink">
+                <Button component={Link} to="/login" variant="subtle" color="ink" visibleFrom="sm">
                   {t("Log in")}
                 </Button>
-                <Button component={Link} to="/register" color="tangerine">
+                <Button component={Link} to="/register" color="tangerine" visibleFrom="sm">
                   {t("Sign up")}
+                </Button>
+                {/* phones: one button; the login page links to sign-up */}
+                <Button component={Link} to="/login" color="tangerine" hiddenFrom="sm" px="md">
+                  {t("Log in")}
                 </Button>
               </>
             )}
