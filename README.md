@@ -1,9 +1,39 @@
-# Grocery Store — Frontend
+# Groceries Story: web app
 
-A React + TypeScript storefront and back-office UI for the **groceries_story** online grocery shop.
+Online grocery store with a customer storefront and a staff back office, built with React 19 and TypeScript.
 
-By default it talks to the real Spring Boot backend. It also ships with a built-in fake API
-([MSW](https://mswjs.io/)) so you can demo it with **zero backend running** (`npm run dev:mock`).
+**[Open the live demo](https://grocery-store-9s6.pages.dev)** (free hosting, so the first visit can take up to a minute)
+
+![Storefront](docs/screenshots/storefront.jpg)
+
+| Shop by aisle | Staff: products | Staff: stock batches |
+| --- | --- | --- |
+| ![Aisles](docs/screenshots/aisles.jpg) | ![Products](docs/screenshots/back-office-products.jpg) | ![Batches](docs/screenshots/back-office-batches.jpg) |
+
+## Highlights
+
+- **Whole shopping flow:** catalog, basket, delivery slots, promo codes, simulated payment, order history, reviews.
+- **Back office by role:** staff manage stock from delivery to shelf to write-off; admins also manage users.
+- **Live updates:** the picking board follows new orders through server-sent events.
+- **English and Russian, light and dark mode.**
+- **CI/CD:** every pull request is type-checked, built and gets a preview URL; `main` deploys to Cloudflare Pages.
+
+## How it fits together
+
+```text
+Web app (this repo) ──┐
+                      ├── REST + SSE ──> Spring Boot API ──> PostgreSQL
+Mobile app (Expo) ────┘
+```
+
+The API is Java 21 / Spring Boot 4 with JWT authentication, and lives in a separate repository, as does the mobile app.
+
+## How it was built
+
+I built this with Claude Code: I split the work into a [task backlog](docs/backlog/README.md) and an
+[API contract](docs/backlog/mock-contract.md), and the agent implemented it task by task against a mock API before
+the real backend was connected. [`DECISIONS.md`](DECISIONS.md) records the trade-offs and
+[`PROGRESS.md`](PROGRESS.md) the build log.
 
 ## Stack
 
@@ -11,7 +41,7 @@ By default it talks to the real Spring Boot backend. It also ships with a built-
 - **Mantine 9** (UI components) + **@tabler/icons-react**
 - **React Router 7** (routing)
 - **TanStack Query 5** (server state / data fetching) + **axios**
-- **MSW** (Mock Service Worker) — the in-browser fake API for mock mode
+- **MSW** (Mock Service Worker) for the in-browser demo API
 
 ## Prerequisites
 
@@ -20,9 +50,11 @@ By default it talks to the real Spring Boot backend. It also ships with a built-
 
 ## Setup & run
 
-The app talks to the real Spring Boot backend by default
-([groceries_story](https://github.com/dsandul27-boop/groceries_story)), start that first
-(`mvn spring-boot:run`, API on http://localhost:8080/api).
+The quickest way to try it is `npm run dev:mock`: no backend needed. The mock API covers accounts, the catalog,
+stock batches, the basket, orders, payments and users. Recipes, delivery slots, promo codes, favourites, reviews,
+analytics, restock and the expiry report need the real backend.
+
+`npm run dev` expects the Spring Boot backend on http://localhost:8080/api.
 
 ```bash
 npm install
@@ -34,7 +66,8 @@ Open http://localhost:5173/
 
 ## Demo logins
 
-Both the backend demo seed and the mock API create the same users. Password for all: `password123`.
+For local runs only: the backend demo seed and the mock API create the same users, all with the password `password123`.
+On the live demo, sign up with your own email to try the customer side.
 
 | Role | Email | Lands on |
 | --- | --- | --- |
@@ -60,7 +93,7 @@ Both the backend demo seed and the mock API create the same users. Password for 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the Vite dev server against the real backend |
-| `npm run dev:mock` | Start the dev server with the in-browser mock API |
+| `npm run dev:mock` | Start the dev server with the in-browser mock API (core features) |
 | `npm run build` | Type-check (`tsc --noEmit`) **and** produce a production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Type-check only, no build |
@@ -90,8 +123,7 @@ cart total, checkout, pay button, order status) for Selenium/Playwright tests.
 ## Deployment and CI/CD
 
 The test environment is a static build on **Cloudflare Pages** that talks to the backend on Render.
-Full setup (accounts, secrets, first deploy): `docs/DEPLOYMENT.md` in the
-[backend repository](https://github.com/EvilIncubus/groceries_story/blob/main/docs/DEPLOYMENT.md).
+Full setup (accounts, secrets, first deploy) is described in `docs/DEPLOYMENT.md` of the backend repository.
 
 - `.github/workflows/ci.yml`: every PR and push to `main` type-checks and builds. Pushes to `main`
   deploy to production; PRs from this repository get a preview at `https://pr-<n>.<project>.pages.dev`.
