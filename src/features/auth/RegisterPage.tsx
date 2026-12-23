@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 import { useState } from "react";
-import { Alert, Anchor, Button, Group, PasswordInput, Stack, TextInput } from "@mantine/core";
+import { Alert, Anchor, Button, Group, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { useForm } from "@mantine/form";
 import { Link, useNavigate } from "react-router-dom";
@@ -92,6 +92,12 @@ export function RegisterPage() {
           <Button type="submit" size="lg" color="tangerine" fullWidth mt="sm" loading={submitting} data-testid="register-submit">
             {t("Create account")}
           </Button>
+          <Text fz="sm" c="dimmed" ta="center">
+            {t("We use these details for your account and orders.")}{" "}
+            <Anchor component={Link} to="/privacy" fz="sm">
+              {t("How we use your data")}
+            </Anchor>
+          </Text>
         </Stack>
       </form>
     </AuthShell>

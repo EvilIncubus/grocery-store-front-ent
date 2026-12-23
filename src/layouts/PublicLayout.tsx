@@ -36,6 +36,7 @@ import { Logo } from "@/components/brand/Logo";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { useCategoryTree } from "@/api/catalog";
 import { useLiveOrders } from "@/api/live";
+import { PrivacyNotice } from "@/features/privacy/PrivacyNotice";
 import { notifications } from "@mantine/notifications";
 import classes from "./PublicLayout.module.css";
 
@@ -153,6 +154,9 @@ function Footer() {
           <Text fz="xs" c="#9fb5a7">
             {t("© {0} Groceries Story", new Date().getFullYear())}
           </Text>
+          <Link to="/privacy" className={classes.footerLink}>
+            {t("How we use your data")}
+          </Link>
           <Text fz="xs" c="#9fb5a7">
             {t("Every illustration in this shop is drawn in code.")}
           </Text>
@@ -276,6 +280,7 @@ export function PublicLayout() {
       </main>
 
       <Footer />
+      <PrivacyNotice />
     </>
   );
 }

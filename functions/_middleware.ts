@@ -4,6 +4,7 @@
 //    (deployment) > Functions > Real-time logs), and
 // 2. saves a row to the D1 database bound as VISITS, when that binding exists (Settings > Bindings).
 // Rows older than RETENTION_DAYS are deleted; IP addresses are personal data, so they are not kept for long.
+// Changing what is saved, or for how long? Update src/features/privacy/PrivacyPage.tsx too.
 
 interface CfProperties {
   country?: string;
@@ -97,13 +98,11 @@ async function save(db: D1Database, visit: Visit): Promise<void> {
       visit.language,
     )
     .run();
-  // Trim old rows now and then rather than on every visit.
-  if (Math.random() < 0.02) {
-    await db
-      .prepare("DELETE FROM visits WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)")
-      .bind(`-${RETENTION_DAYS} days`)
-      .run();
-  }
+  // Done on every visit so the 30 days promised on the privacy page hold; the index on "at" keeps it cheap.
+  await db
+    .prepare("DELETE FROM visits WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)")
+    .bind(`-${RETENTION_DAYS} days`)
+    .run();
 }
 
 export const onRequest = async ({ request, env, next, waitUntil }: Context): Promise<Response> => {
