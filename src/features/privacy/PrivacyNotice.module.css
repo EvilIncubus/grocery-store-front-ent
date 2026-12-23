@@ -1,0 +1,13 @@
+.notice {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 150;
+  width: min(400px, calc(100vw - 32px));
+}
+
+@media print {
+  .notice {
+    display: none;
+  }
+}

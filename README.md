@@ -162,7 +162,8 @@ Locally: `npm run build && npx wrangler@4 pages dev dist` and watch the terminal
 
 When the Pages project has a D1 binding named `VISITS` (Cloudflare > Workers & Pages > grocery-store > Settings >
 Bindings > D1 database, database `grocery-visits`), every visit is also saved to the `visits` table. The table is
-created on first use; rows older than 30 days are deleted. Without the binding the middleware only logs.
+created on first use; rows older than 30 days are deleted on the next visit. Visitors are told about this on `/privacy`
+and in a first-visit message; keep that text in step with the middleware. Without the binding the middleware only logs.
 
 Read it in Cloudflare > Storage & databases > D1 > grocery-visits > Console, for example:
 

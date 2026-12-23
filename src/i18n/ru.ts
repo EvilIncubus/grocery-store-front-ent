@@ -95,6 +95,12 @@ export const ru: Record<string, string> = {
   "Phone": "Телефон",
   "At least 8 characters": "Не менее 8 символов",
   "Create account": "Создать аккаунт",
+  "Privacy": "Конфиденциальность",
+  "How we use your data": "Как мы используем ваши данные",
+  "Got it": "Понятно",
+  "We record visits, including your IP address, for 30 days to run and protect this demo shop. No advertising or tracking cookies.":
+    "Мы 30 дней храним записи о посещениях, включая IP-адрес, чтобы этот демо-магазин работал и был защищён. Рекламных и отслеживающих cookie нет.",
+  "We use these details for your account and orders.": "Эти данные нужны для вашего аккаунта и заказов.",
   "{0} (so far)": "{0} (сейчас)",
   "nothing to compare yet": "пока не с чем сравнить",
   "vs {0}": "против {0}",
